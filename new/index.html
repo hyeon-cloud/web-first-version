@@ -72,31 +72,6 @@
       font-weight: 500;
     }
 
-    /* Subtle filter row under Works */
-    .filter-row {
-      max-width: 560px;
-      margin: 0 auto 36px;
-      display: flex;
-      justify-content: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .filter-btn {
-      background: none;
-      border: none;
-      font-family: inherit;
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 2px 0;
-    }
-    .filter-btn.active {
-      color: var(--ink);
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-
     /* Single-column Centered Gallery */
     .feed {
       max-width: 560px;
@@ -266,7 +241,7 @@
 <body>
   <header>
     <div class="topbar">
-      <div class="site-name">권석현</div>
+      <div class="site-name">kwon seokhyeon</div>
       <nav class="nav">
         <button class="nav-btn active" data-page="works">works</button>
         <button class="nav-btn" data-page="about">about</button>
@@ -276,13 +251,6 @@
 
   <main>
     <div class="feed-wrap" id="page-works">
-      <div class="filter-row">
-        <button class="filter-btn active" data-filter="all">all</button>
-        <button class="filter-btn" data-filter="furniture">furniture</button>
-        <button class="filter-btn" data-filter="lighting">lighting</button>
-        <button class="filter-btn" data-filter="spatial">spatial</button>
-      </div>
-
       <article class="feed">
         <section class="work" data-cat="furniture" data-code="f01" data-title="sitting tool — 앉다, 2024" data-spec="brushed stainless steel, walnut" data-img="furniture-01.png" data-desc="의자라는 고정된 형태 대신 '앉는 도구'라는 본질에서 출발한 가구 디자인 작업입니다. 차가운 브러시드 스틸과 따뜻한 월넛 우드가 만나는 비례와 물성의 대비를 탐구했습니다.">
           <div class="work-media tall">
@@ -395,18 +363,7 @@
       });
     });
 
-    const filterBtns = document.querySelectorAll('.filter-btn');
     const works = document.querySelectorAll('.work');
-    filterBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        filterBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const f = btn.dataset.filter;
-        works.forEach(w => {
-          w.style.display = (f === 'all' || w.dataset.cat === f) ? '' : 'none';
-        });
-      });
-    });
 
     const detail = document.getElementById('detail');
     works.forEach(w => {
