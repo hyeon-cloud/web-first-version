@@ -34,39 +34,42 @@
       padding: 0 22px calc(72px + env(safe-area-inset-bottom));
     }
 
-    /* Centered Quiet Header (inspired by Francesca Torzo, tailored with Helvetica Neue) */
+    /* Top-left Full-width Minimal Header */
     header {
-      padding: 40px 0 36px;
-      text-align: center;
+      padding: 28px 0 40px;
+      text-align: left;
+    }
+    .topbar {
+      display: flex;
+      align-items: baseline;
+      gap: 28px;
+      flex-wrap: wrap;
     }
     .site-name {
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
     }
     .nav {
       display: inline-flex;
-      gap: 22px;
-      align-items: center;
+      gap: 18px;
+      align-items: baseline;
     }
     .nav-btn {
       background: none;
       border: none;
       font-family: inherit;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 400;
       letter-spacing: -0.01em;
-      color: var(--ink);
+      color: var(--muted);
       cursor: pointer;
-      padding: 2px 0;
-      border-bottom: 1px solid transparent;
+      padding: 0;
     }
     .nav-btn.active {
-      border-bottom-color: var(--ink);
-    }
-    .nav-btn:not(.active) {
-      color: var(--muted);
+      color: var(--ink);
+      font-weight: 500;
     }
 
     /* Subtle filter row under Works */
@@ -262,12 +265,13 @@
 </head>
 <body>
   <header>
-    <div class="site-name">kwon seokhyeon · spatial &amp; furniture</div>
-    <nav class="nav">
-      <button class="nav-btn" data-page="studio">Studio</button>
-      <button class="nav-btn active" data-page="works">Works</button>
-      <button class="nav-btn" data-page="texts">Notes</button>
-    </nav>
+    <div class="topbar">
+      <div class="site-name">권석현</div>
+      <nav class="nav">
+        <button class="nav-btn active" data-page="works">works</button>
+        <button class="nav-btn" data-page="about">about</button>
+      </nav>
+    </div>
   </header>
 
   <main>
@@ -320,7 +324,7 @@
       </article>
     </div>
 
-    <section class="text-page" id="page-studio">
+    <section class="text-page" id="page-about">
       <div class="text-block">
         <div class="text-label">About</div>
         <div class="text-body">
@@ -378,8 +382,7 @@
   <script>
     const navBtns = document.querySelectorAll('.nav-btn');
     const worksPage = document.getElementById('page-works');
-    const studioPage = document.getElementById('page-studio');
-    const textsPage = document.getElementById('page-texts');
+    const aboutPage = document.getElementById('page-about');
 
     navBtns.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -387,8 +390,7 @@
         btn.classList.add('active');
         const p = btn.dataset.page;
         worksPage.classList.toggle('hidden', p !== 'works');
-        studioPage.classList.toggle('active', p === 'studio');
-        textsPage.classList.toggle('active', p === 'texts');
+        aboutPage.classList.toggle('active', p === 'about');
         window.scrollTo({ top: 0, behavior: 'instant' });
       });
     });
