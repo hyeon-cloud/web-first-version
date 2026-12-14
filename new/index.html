@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>kwon seokhyeon — works</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f4f4f2;
+      --ink: #111111;
+      --muted: #7a7a76;
+      --hair: rgba(17, 17, 17, 0.1);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #101010;
+        --surface: #1a1a19;
+        --ink: #f2f2ef;
+        --muted: #8c8c86;
+        --hair: rgba(242, 242, 239, 0.12);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Helvetica Neue', Helvetica, 'Apple SD Gothic Neo', 'Pretendard', Arial, sans-serif;
+      font-weight: 400;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      padding: 0 22px calc(72px + env(safe-area-inset-bottom));
+    }
+
+    /* Centered Quiet Header (inspired by Francesca Torzo, tailored with Helvetica Neue) */
+    header {
+      padding: 40px 0 36px;
+      text-align: center;
+    }
+    .site-name {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .nav {
+      display: inline-flex;
+      gap: 22px;
+      align-items: center;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      cursor: pointer;
+      padding: 2px 0;
+      border-bottom: 1px solid transparent;
+    }
+    .nav-btn.active {
+      border-bottom-color: var(--ink);
+    }
+    .nav-btn:not(.active) {
+      color: var(--muted);
+    }
+
+    /* Subtle filter row under Works */
+    .filter-row {
+      max-width: 560px;
+      margin: 0 auto 36px;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 0;
+    }
+    .filter-btn.active {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* Single-column Centered Gallery */
+    .feed {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 68px;
+    }
+    .work {
+      cursor: pointer;
+      text-align: center;
+    }
+    .work-media {
+      width: 100%;
+      background: var(--surface);
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .work-media.tall {
+      aspect-ratio: 4 / 4.6;
+    }
+    .work-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.25s ease;
+    }
+    .work:hover .work-media img {
+      opacity: 0.9;
+    }
+    .plate {
+      width: 100%;
+      height: 100%;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      background: var(--surface);
+    }
+    .plate-code {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .plate-name {
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .work-cap {
+      margin-top: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .work-code {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .work-title {
+      color: var(--ink);
+      font-weight: 400;
+    }
+
+    /* Studio & Notes views */
+    .text-page {
+      max-width: 560px;
+      margin: 12px auto 0;
+      display: none;
+    }
+    .text-page.active { display: block; }
+    .feed-wrap.hidden { display: none; }
+
+    .text-block {
+      padding: 24px 0;
+      border-top: 1px solid var(--hair);
+    }
+    .text-block:first-child { border-top: none; padding-top: 0; }
+    .text-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .text-body {
+      font-size: 14px;
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    .text-body p + p { margin-top: 8px; }
+
+    /* Detail Overlay */
+    .detail {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 40;
+      overflow-y: auto;
+      display: none;
+      padding: 36px 22px calc(64px + env(safe-area-inset-bottom));
+    }
+    .detail.open { display: block; }
+    .detail-inner {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .back-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      margin-bottom: 28px;
+      padding: 0;
+    }
+    .back-btn:hover { color: var(--ink); }
+    .detail-code {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .detail-title {
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+    }
+    .detail-media {
+      width: 100%;
+      background: var(--surface);
+      margin-bottom: 24px;
+    }
+    .detail-media img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .detail-desc {
+      font-size: 14px;
+      color: var(--ink);
+      line-height: 1.75;
+      margin-bottom: 20px;
+    }
+    .detail-spec {
+      border-top: 1px solid var(--hair);
+      padding-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="site-name">kwon seokhyeon · spatial &amp; furniture</div>
+    <nav class="nav">
+      <button class="nav-btn" data-page="studio">Studio</button>
+      <button class="nav-btn active" data-page="works">Works</button>
+      <button class="nav-btn" data-page="texts">Notes</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="feed-wrap" id="page-works">
+      <div class="filter-row">
+        <button class="filter-btn active" data-filter="all">all</button>
+        <button class="filter-btn" data-filter="furniture">furniture</button>
+        <button class="filter-btn" data-filter="lighting">lighting</button>
+        <button class="filter-btn" data-filter="spatial">spatial</button>
+      </div>
+
+      <article class="feed">
+        <section class="work" data-cat="furniture" data-code="f01" data-title="sitting tool — 앉다, 2024" data-spec="brushed stainless steel, walnut" data-img="furniture-01.png" data-desc="의자라는 고정된 형태 대신 '앉는 도구'라는 본질에서 출발한 가구 디자인 작업입니다. 차가운 브러시드 스틸과 따뜻한 월넛 우드가 만나는 비례와 물성의 대비를 탐구했습니다.">
+          <div class="work-media tall">
+            <img src="furniture-01.png" alt="f01 sitting tool" />
+          </div>
+          <div class="work-cap">
+            <span class="work-code">• f01 •</span>
+            <span class="work-title">sitting tool — 앉다, 2024</span>
+          </div>
+        </section>
+
+        <section class="work" data-cat="lighting" data-code="l02" data-title="산으로 밝히다, 2024" data-spec="hanji, steel wire" data-img="" data-desc="박서보 화백의 묘법에서 영감을 받아 한지와 철사의 물성으로 빛의 결을 쌓아 올린 조명 제작 작업입니다. 실제 작업 사진으로 교체할 자리입니다.">
+          <div class="work-media">
+            <div class="plate">
+              <div class="plate-code">• l02 • lighting</div>
+              <div class="plate-name">산으로 밝히다</div>
+              <div class="plate-code">hanji · steel wire · 2024</div>
+            </div>
+          </div>
+          <div class="work-cap">
+            <span class="work-code">• l02 •</span>
+            <span class="work-title">산으로 밝히다, 2024</span>
+          </div>
+        </section>
+
+        <section class="work" data-cat="spatial" data-code="s03" data-title="graduation exhibition — 사춘, 2026" data-spec="exhibition design, fabrication" data-img="" data-desc="국민대학교 공간디자인학과 졸업전시 프로젝트. 공간 구성과 목공·금속 집기 제작, 전시 서문과 도면 아카이브를 담을 자리입니다.">
+          <div class="work-media">
+            <div class="plate">
+              <div class="plate-code">• s03 • spatial</div>
+              <div class="plate-name">graduation exhibition — 사춘</div>
+              <div class="plate-code">kookmin univ. · seoul · 2026</div>
+            </div>
+          </div>
+          <div class="work-cap">
+            <span class="work-code">• s03 •</span>
+            <span class="work-title">graduation exhibition — 사춘, 2026</span>
+          </div>
+        </section>
+      </article>
+    </div>
+
+    <section class="text-page" id="page-studio">
+      <div class="text-block">
+        <div class="text-label">About</div>
+        <div class="text-body">
+          <p>권석현 (Kwon Seokhyeon)</p>
+          <p>서울을 기반으로 공간, 가구, 조명의 물성과 비례를 다루는 디자이너. 국민대학교 공간디자인학과에서 수학하며 재료의 물리적 구조와 빛이 만드는 장면에 집중하고 있습니다.</p>
+        </div>
+      </div>
+      <div class="text-block">
+        <div class="text-label">Education &amp; Practice</div>
+        <div class="text-body">
+          <p>2022 – 2026 &nbsp; 국민대학교 공간디자인학과</p>
+          <p>2026 &nbsp; DBEW Award 참가</p>
+          <p>2024 &nbsp; 공간디자인학과 졸업전시 준비위원회</p>
+        </div>
+      </div>
+      <div class="text-block">
+        <div class="text-label">Contact</div>
+        <div class="text-body">
+          <p>instagram · @khyeondl</p>
+          <p>email · 0305eagles@gmail.com</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="text-page" id="page-texts">
+      <div class="text-block">
+        <div class="text-label">01 / On Objects</div>
+        <div class="text-body">
+          <p>가구는 공간 안에 놓이는 가장 작은 건축이다. 형태를 먼저 그리기보다 재료가 견디는 힘과 손이 닿는 감각에서 시작한다.</p>
+        </div>
+      </div>
+      <div class="text-block">
+        <div class="text-label">02 / Note</div>
+        <div class="text-body">
+          <p>이 영역은 전시 서문이나 작업 노트, 재료 실험 기록을 차곡차곡 쌓아 두는 텍스트 아카이브입니다.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="detail" id="detail">
+    <div class="detail-inner">
+      <button class="back-btn" id="backBtn">← Works</button>
+      <div class="detail-code" id="dCode"></div>
+      <div class="detail-title" id="dTitle"></div>
+      <div class="detail-media" id="dMedia"></div>
+      <div class="detail-desc" id="dDesc"></div>
+      <div class="detail-spec">
+        <span id="dSpec"></span>
+        <span>kwon seokhyeon</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const worksPage = document.getElementById('page-works');
+    const studioPage = document.getElementById('page-studio');
+    const textsPage = document.getElementById('page-texts');
+
+    navBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        navBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = btn.dataset.page;
+        worksPage.classList.toggle('hidden', p !== 'works');
+        studioPage.classList.toggle('active', p === 'studio');
+        textsPage.classList.toggle('active', p === 'texts');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+    });
+
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const works = document.querySelectorAll('.work');
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        works.forEach(w => {
+          w.style.display = (f === 'all' || w.dataset.cat === f) ? '' : 'none';
+        });
+      });
+    });
+
+    const detail = document.getElementById('detail');
+    works.forEach(w => {
+      w.addEventListener('click', () => {
+        document.getElementById('dCode').textContent = '• ' + w.dataset.code + ' • ' + w.dataset.cat;
+        document.getElementById('dTitle').textContent = w.dataset.title;
+        document.getElementById('dDesc').textContent = w.dataset.desc;
+        document.getElementById('dSpec').textContent = w.dataset.spec;
+        const media = document.getElementById('dMedia');
+        if (w.dataset.img) {
+          media.innerHTML = '<img src="' + w.dataset.img + '" alt="" />';
+          media.style.display = 'block';
+        } else {
+          media.innerHTML = '';
+          media.style.display = 'none';
+        }
+        detail.classList.add('open');
+      });
+    });
+    document.getElementById('backBtn').addEventListener('click', () => detail.classList.remove('open'));
+  </script>
+</body>
+</html>
