@@ -261,26 +261,28 @@
     body.detail-open main { display: none; }
     .detail-layout {
       display: grid;
-      /* info | picture frame | drawings. The drawing column takes the width it
-         needs on the right, so the frame gives way and sits a little left of the
-         window's centre, with a comfortable gap to the info block on its left. */
-      grid-template-columns: minmax(260px, 24%) minmax(0, 1fr) min(480px, 25vw);
+      /* info | picture frame | drawings. The frame's left edge comes close to the
+         info text (a hand's width of air), taking the room it needs from the
+         left column so the picture carries the window; the drawing column keeps
+         its own width on the right. */
+      grid-template-columns: clamp(300px, 20.2%, 400px) minmax(0, 1fr) min(480px, 25vw);
       column-gap: 0;
       align-items: start;
     }
     /* a project with no drawings keeps the right-hand space as air, so the frame
        stays in the middle of the window instead of hanging to the left */
     .detail-layout.bare {
-      grid-template-columns: minmax(260px, 24%) minmax(0, 1fr) minmax(260px, 24%);
+      grid-template-columns: clamp(300px, 20.2%, 400px) minmax(0, 1fr) clamp(300px, 20.2%, 400px);
     }
     .detail-layout.bare .detail-main { padding-right: 0; }
-    /* centred in the space left of the frame: left margin = gap to the frame */
+    /* set against the frame: the text's right edge is 46px of air away from it,
+       whichever way the window is sized */
     .detail-side {
       grid-column: 1;
-      justify-self: center;
+      justify-self: end;
       max-width: 100%;
-      width: 384px; /* 340px of text plus its own 22px breathing edges */
-      padding: 75px 22px 0;
+      width: 330px; /* 22px edge + the widest line + the air to the frame */
+      padding: 75px 46px 0 22px;
     }
     .detail-main {
       grid-column: 2;
@@ -461,10 +463,10 @@
 
     @media (max-width: 1180px) {
       .detail-layout {
-        grid-template-columns: minmax(240px, 26%) minmax(0, 1fr) min(330px, 25vw);
+        grid-template-columns: minmax(280px, 21%) minmax(0, 1fr) min(330px, 25vw);
       }
       .detail-layout.bare {
-        grid-template-columns: minmax(240px, 26%) minmax(0, 1fr) minmax(240px, 26%);
+        grid-template-columns: minmax(280px, 21%) minmax(0, 1fr) minmax(280px, 21%);
       }
       .detail-drawings { width: min(330px, 25vw); }
     }
