@@ -515,6 +515,7 @@ body.detail-open main { display: none; }
      the photo's left edge */
   .work { text-align: left; }
   /* a narrower photo leaves less to bridge, so the caption sits 10px under it
-     instead of the desktop's 14px */
-  .work-cap { margin-top: 10px; }
+     instead of the desktop's 14px, and the project titles read smaller than
+     the desktop's 13px */
+  .work-cap { margin-top: 10px; font-size: 10px; }
 }
