@@ -51,10 +51,10 @@ body.locked { overflow: hidden; }
 header {
   position: relative;
   z-index: 2000;
-  /* white under the name, thinning out towards the page, so the strip that
-     holds the masthead never shows as a hard band over a picture or over
-     the softened lightbox below it */
-  background: linear-gradient(to bottom, var(--bg) 0, var(--bg) 52px, transparent 93px);
+  /* no plate, no band and no gradient: the name and the labels are bare text
+     on whatever scrolls beneath them, so no white rectangle ever shows over
+     a picture or over the softened lightbox below */
+  background: none;
   /* the plate itself is fixed, so the header only holds its line as space:
      93px, the line the feed and the project view start from. It passes
      clicks through, so its band never swallows a click on the page below */
@@ -71,8 +71,9 @@ header {
   flex-direction: column;
   align-items: flex-start;
   padding: 28px 26px 14px 0;
-  background: var(--bg);
-  /* the plate covers what scrolls beneath it, yet lets clicks through */
+  /* fully transparent, name and menu alike: only the glyphs float here */
+  background: transparent;
+  /* it lets clicks through to the page, while the name keeps its own */
   pointer-events: none;
   /* the masthead keeps the original Helvetica Neue tone */
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -92,8 +93,10 @@ em, i { font-style: normal; }
   pointer-events: auto;
 }
 /* the two pages unfold from the name: the row grows from nothing to its own
-   height, and the labels settle the last few pixels as it opens */
+   height, and the labels settle the last few pixels as it opens. Shut or
+   open, the row itself paints nothing behind the two labels */
 .nav {
+  background: transparent;
   display: grid;
   grid-template-rows: 0fr;
   transition: grid-template-rows 340ms cubic-bezier(.22,.61,.36,1);
@@ -101,6 +104,7 @@ em, i { font-style: normal; }
 }
 .nav.open { grid-template-rows: 1fr; pointer-events: auto; }
 .nav-inner {
+  background: transparent;
   overflow: hidden;
   display: flex;
   flex-direction: column;
