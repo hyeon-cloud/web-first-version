@@ -88,10 +88,14 @@ em, i { font-style: normal; }
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.55;
-  color: var(--ink);
+  /* resting, the name is the same grey as a folded `works` / `about`; it
+     turns black as the menu unfolds, and back to grey when it folds away */
+  color: var(--muted);
+  transition: color 240ms ease;
   cursor: pointer;
   pointer-events: auto;
 }
+.site-name.open { color: var(--ink); }
 /* the two pages unfold from the name: the row grows from nothing to its own
    height, and the labels settle the last few pixels as it opens. Shut or
    open, the row itself paints nothing behind the two labels */

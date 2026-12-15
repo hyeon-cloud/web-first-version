@@ -94,6 +94,7 @@ const aboutPage = document.getElementById('page-about');
 
 function setMenu(open) {
   navMenu.classList.toggle('open', open);
+  siteName.classList.toggle('open', open);
   siteName.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
