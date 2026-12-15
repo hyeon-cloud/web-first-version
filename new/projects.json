@@ -1,0 +1,49 @@
+{
+  "works": ["dameun", "moving-stacks", "rimowa"],
+  "index": [
+    { "year": "2026.11", "title": "ES MUSS SEIN!", "note": "images to come" },
+    { "year": "2023.06", "title": "VERTICAL VOID HOUSE", "note": "images to come" }
+  ],
+  "projects": {
+    "rimowa": {
+      "code": "• 2024 • spatial",
+      "title": "RIMOWA FLAGSHIP SEONGSU",
+      "meta": [
+        "Store, Gallery",
+        "Interior, Furniture",
+        "78, Seongsui-ro, Seongdong-gu, Seoul",
+        "2024. 10. - 2024. 12."
+      ],
+      "photoDir": "images/rimowa/",
+      "photoCount": 27,
+      "drawings": [
+        "images/rimowa/drawing/b1f.jpg",
+        "images/rimowa/drawing/1f.jpg",
+        "images/rimowa/drawing/iso.jpg"
+      ]
+    },
+    "dameun": {
+      "code": "• 2026 • spatial",
+      "title": "DAMEUN MEMORIAL MUSEUM",
+      "meta": [
+        "Memorial Museum, Columbarium",
+        "Architecture, Interior",
+        "97-1, Hapjeong-dong, Mapo-gu, Seoul",
+        "2026. 11."
+      ],
+      "photoDir": "images/dameun/",
+      "photoCount": 39
+    },
+    "moving-stacks": {
+      "code": "• 2025 • furniture",
+      "title": "MOVING STACKS",
+      "meta": [
+        "Book Shelf",
+        "Furniture",
+        "2025. 10. - 2025. 12."
+      ],
+      "photoDir": "images/moving-stacks/",
+      "photoCount": 11
+    }
+  }
+}

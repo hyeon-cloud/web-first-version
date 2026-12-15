@@ -1,0 +1,499 @@
+/* kwon seokhyeon — portfolio
+   The whole look of the site: the masthead, the works feed, the project view
+   with its fixed picture frame and drawing column, and the lightbox. */
+
+:root {
+  --bg: #ffffff;
+  --surface: #f4f4f2;
+  --ink: #111111;
+  --muted: #7a7a76;
+  --faint: #a0a09a;
+  --hair: rgba(17, 17, 17, 0.1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101010;
+    --surface: #1a1a19;
+    --ink: #f2f2ef;
+    --muted: #8c8c86;
+    --faint: #6f6f69;
+    --hair: rgba(242, 242, 239, 0.12);
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+/* the window's scrollbar space is reserved on both sides, so the page keeps
+   the true centre of the window and the masthead holds one x whether the
+   page scrolls (works, no drawings) or does not (about, the project view).
+   Without it the header would jump by half the scrollbar, ~7.5px. */
+html { scrollbar-gutter: stable both-edges; }
+@supports not (scrollbar-gutter: stable) {
+  html { overflow-y: scroll; }
+}
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  padding: 0 22px calc(72px + env(safe-area-inset-bottom));
+}
+body.locked { overflow: hidden; }
+
+/* The masthead: pinned to the top-left corner, so it never travels with the
+ works list. It sits on the topmost layer of the page (above the project
+ view and above the drawing lightbox), so the name stays sharp and clickable
+ over everything. Only `kwon seokhyeon` shows until it is pressed; `works`
+ and `about` then unfold underneath it. */
+header {
+  position: relative;
+  z-index: 2000;
+  /* white under the name, thinning out towards the page, so the strip that
+     holds the masthead never shows as a hard band over a picture or over
+     the softened lightbox below it */
+  background: linear-gradient(to bottom, var(--bg) 0, var(--bg) 52px, transparent 93px);
+  /* the plate itself is fixed, so the header only holds its line as space:
+     93px, the line the feed and the project view start from. It passes
+     clicks through, so its band never swallows a click on the page below */
+  padding: 28px 0 65px;
+  text-align: left;
+  pointer-events: none;
+}
+.topbar {
+  position: fixed;
+  top: 0;
+  /* left/right stay auto, so the name keeps the page's own left margin */
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 28px 26px 14px 0;
+  background: var(--bg);
+  /* the plate covers what scrolls beneath it, yet lets clicks through */
+  pointer-events: none;
+  /* the masthead keeps the original Helvetica Neue tone */
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+em, i { font-style: normal; }
+.site-name {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.55;
+  color: var(--ink);
+  cursor: pointer;
+  pointer-events: auto;
+}
+/* the two pages unfold from the name: the row grows from nothing to its own
+   height, and the labels settle the last few pixels as it opens */
+.nav {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 340ms cubic-bezier(.22,.61,.36,1);
+  pointer-events: none;
+}
+.nav.open { grid-template-rows: 1fr; pointer-events: auto; }
+.nav-inner {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 6px;
+  /* shut, the two labels are out of reach of the keyboard and of a reader;
+     they come back the moment the name is pressed */
+  visibility: hidden;
+  transition: visibility 0s linear 340ms;
+}
+.nav.open .nav-inner {
+  visibility: visible;
+  transition: visibility 0s linear 0s;
+}
+.nav-inner > * {
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity 240ms ease, transform 260ms ease;
+}
+.nav.open .nav-inner > * { opacity: 1; transform: none; }
+.nav-btn {
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.55;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0;
+}
+.nav-btn + .nav-btn { margin-top: 1px; }
+.nav-btn.active {
+  color: var(--ink);
+}
+
+/* Single-column Centered Gallery */
+.feed {
+  max-width: 560px;
+  margin: 109px auto 0; /* same start line as the detail view's title/frame */
+  display: flex;
+  flex-direction: column;
+  gap: 68px;
+}
+.work {
+  cursor: pointer;
+  text-align: center;
+}
+.work-media {
+  width: 100%;
+  background: var(--surface);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* photo card: show the whole frame, never crop */
+.work-media.natural {
+  background: var(--bg);
+}
+.work-media img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: opacity 0.25s ease;
+}
+.work:hover .work-media img {
+  opacity: 0.9;
+}
+.work-cap {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.work-code {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 2px;
+}
+.work-title {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+/* Index of projects whose images are not in yet */
+.index {
+  border-top: 1px solid var(--hair);
+  text-align: left;
+}
+.index-row {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: 14px;
+  align-items: baseline;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.index-year,
+.index-note {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.index-title {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+/* Studio & Notes views */
+.text-page {
+  max-width: 560px;
+  margin: 109px auto 0; /* same start line as the works feed and the detail view */
+  display: none;
+}
+.text-page.active { display: block; }
+.feed-wrap.hidden { display: none; }
+
+.text-block {
+  padding: 24px 0;
+  border-top: 1px solid var(--hair);
+}
+.text-block:first-child { border-top: none; padding-top: 0; }
+.text-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.text-body {
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.7;
+}
+.text-body p + p { margin-top: 8px; }
+
+/* Detail View: left title + info, centred fixed viewer, under the header.
+   It covers the whole window (not from the header's rounded height), so no
+   hairline of the page behind can show along the seam; the opaque header
+   sits above it and its height is kept as space at the top instead. */
+.detail {
+  /* one height for the picture frame and the drawing column beside it */
+  --frame-h: min(615px, 68vh);
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 40;
+  overflow-y: auto;
+  display: none;
+  /* no side padding: the columns run edge to edge, so the info block can sit
+     with the same air on its left as it has to the frame on its right */
+  padding: calc(var(--header-h, 0px) + 34px) 0 calc(48px + env(safe-area-inset-bottom));
+}
+.detail.open { display: block; }
+/* while a project is open nothing of the list stays behind the viewer */
+body.detail-open main { display: none; }
+.detail-layout {
+  display: grid;
+  /* info | picture frame | drawings. The frame's left edge comes close to the
+     info text (a hand's width of air), taking the room it needs from the
+     left column so the picture carries the window; the drawing column keeps
+     its own width on the right. */
+  grid-template-columns: clamp(300px, 20.2%, 400px) minmax(0, 1fr) min(480px, 25vw);
+  column-gap: 0;
+  align-items: start;
+}
+/* a project with no drawings keeps the right-hand space as air, so the frame
+   stays in the middle of the window instead of hanging to the left */
+.detail-layout.bare {
+  grid-template-columns: clamp(300px, 20.2%, 400px) minmax(0, 1fr) clamp(300px, 20.2%, 400px);
+}
+.detail-layout.bare .detail-main { padding-right: 0; }
+/* set against the frame: the text's right edge is 46px of air away from it,
+   whichever way the window is sized */
+.detail-side {
+  grid-column: 1;
+  justify-self: end;
+  max-width: 100%;
+  width: 330px; /* 22px edge + the widest line + the air to the frame */
+  padding: 75px 46px 0 22px;
+}
+.detail-main {
+  grid-column: 2;
+  min-width: 0;
+  /* the frame gives this air to the drawing column beside it */
+  padding: 40px 48px 0 0;
+}
+.detail-title {
+  font-size: clamp(16px, 1.3vw, 18px);
+  font-weight: 400;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 26px;
+}
+.detail-meta {
+  font-size: 12.5px;
+  font-style: normal;
+  line-height: 1.95;
+  letter-spacing: 0.005em;
+  color: var(--faint);
+}
+.detail-meta span { display: block; }
+
+/* One fixed virtual frame for every photo; only the picture inside changes */
+.gallery { display: flex; justify-content: center; }
+.gallery[hidden] { display: none; }
+/* the arrows and the frame share this width, so < > never move */
+.gallery-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+}
+.gnav {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+  margin: 0 -6px 1px 0;
+  line-height: 1;
+}
+.gbtn {
+  background: none;
+  border: none;
+  padding: 8px 6px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+.gbtn:hover { opacity: 1; }
+.gallery-frame {
+  position: relative;
+  width: 100%;
+  height: var(--frame-h);
+  background: var(--bg);
+  overflow: hidden;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grab;
+}
+.gallery-frame.dragging { cursor: grabbing; }
+/* landscape fills the frame's width from the top; portrait fills its height,
+   centred sideways — one fixed box, so nothing else ever shifts */
+.gallery-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: top center;
+  display: none;
+  will-change: transform;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.gallery-frame img.on { display: block; }
+/* the frame read as a book: hovering its left or right half turns the
+   cursor into that direction's arrow (the John Pawson gesture) */
+.gzone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  display: none;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .gzone { display: block; }
+}
+/* one thin pure-white stroke, no dark outline */
+.gzone.prev {
+  left: 0;
+  cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Cpath%20d='M17%206%20L8%2014%20L17%2022'%20fill='none'%20stroke='%23ffffff'%20stroke-width='1.4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E") 8 14, w-resize;
+}
+.gzone.next {
+  right: 0;
+  cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Cpath%20d='M11%206%20L20%2014%20L11%2022'%20fill='none'%20stroke='%23ffffff'%20stroke-width='1.4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E") 19 14, e-resize;
+}
+.gallery-frame.dragging .gzone { cursor: grabbing; }
+
+/* Right-hand drawing column: the drawings scroll inside this box and the
+   page behind them stays still. Its top lines up with the picture frame
+   (the same 75px line the info column's title starts on) and it is as tall
+   as the frame. When a project has no drawings the box is empty, so the
+   third grid track still balances the frame in the middle of the window. */
+.detail-drawings {
+  grid-column: 3;
+  justify-self: end;
+  width: min(480px, 25vw);
+  margin-top: 75px;
+  padding-right: 22px;
+  height: var(--frame-h);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: none;
+}
+.detail-drawings.on { display: block; }
+/* a 3px hairline in Chrome and Safari; Firefox draws its own thin bar */
+@supports (-moz-appearance: none) {
+  .detail-drawings {
+    scrollbar-width: thin;
+    scrollbar-color: var(--hair) transparent;
+  }
+}
+.detail-drawings::-webkit-scrollbar { width: 3px; }
+.detail-drawings::-webkit-scrollbar-track { background: transparent; }
+.detail-drawings::-webkit-scrollbar-thumb {
+  background: var(--hair);
+  border-radius: 3px;
+}
+.detail-drawings .sheet {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #fff;
+  cursor: zoom-in;
+}
+.detail-drawings .sheet + .sheet { margin-top: 18px; }
+
+/* A drawing lifted out of its column: centred on the window over a softened
+   white sheet, closed by a click on that backdrop or by Escape. The masthead
+   sits above it (2000 against 1200), so the name stays sharp and clickable. */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 9vh 9vw;
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 82vw;
+  max-height: 82vh;
+  width: auto;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  background: #fff;
+  box-shadow: 0 22px 70px rgba(17, 17, 17, 0.1);
+}
+@media (prefers-color-scheme: dark) {
+  .lightbox { background: rgba(16, 16, 16, 0.78); }
+  .lightbox img { box-shadow: 0 22px 70px rgba(0, 0, 0, 0.5); }
+}
+
+@media (max-width: 1180px) {
+  .detail-layout {
+    grid-template-columns: minmax(280px, 21%) minmax(0, 1fr) min(330px, 25vw);
+  }
+  .detail-layout.bare {
+    grid-template-columns: minmax(280px, 21%) minmax(0, 1fr) minmax(280px, 21%);
+  }
+  .detail-drawings { width: min(330px, 25vw); }
+}
+@media (max-width: 900px) {
+  .detail { padding: calc(var(--header-h, 0px) + 26px) 22px calc(44px + env(safe-area-inset-bottom)); }
+  .detail-layout, .detail-layout.bare {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 34px;
+  }
+  .detail-side { grid-column: 1; justify-self: start; width: auto; max-width: none; padding: 0; }
+  .detail-main { grid-column: 1; padding: 0; }
+  .detail-title { font-size: 17px; margin-bottom: 22px; }
+  .detail { --frame-h: min(66vh, 520px); }
+  /* no side column on a phone: the drawings stack under the picture, and it
+     is the page itself that scrolls, so no inner scrolling box */
+  .detail-drawings {
+    grid-column: 1;
+    justify-self: stretch;
+    width: auto;
+    margin-top: 0;
+    padding-right: 0;
+    height: auto;
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+  .detail-drawings .sheet + .sheet { margin-top: 14px; }
+  .feed, .text-page { margin-top: 64px; }
+}
