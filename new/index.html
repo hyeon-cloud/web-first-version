@@ -57,7 +57,10 @@
     header {
       position: relative;
       z-index: 2000;
-      background: var(--bg);
+      /* white under the name, thinning out towards the page, so the strip that
+         holds the masthead never shows as a hard band over a picture or over
+         the softened lightbox below it */
+      background: linear-gradient(to bottom, var(--bg) 0, var(--bg) 52px, transparent 93px);
       /* the plate itself is fixed, so the header only holds its line as space:
          93px, the line the feed and the project view start from. It passes
          clicks through, so its band never swallows a click on the page below */
@@ -265,6 +268,12 @@
       column-gap: 0;
       align-items: start;
     }
+    /* a project with no drawings keeps the right-hand space as air, so the frame
+       stays in the middle of the window instead of hanging to the left */
+    .detail-layout.bare {
+      grid-template-columns: minmax(260px, 24%) minmax(0, 1fr) minmax(260px, 24%);
+    }
+    .detail-layout.bare .detail-main { padding-right: 0; }
     /* centred in the space left of the frame: left margin = gap to the frame */
     .detail-side {
       grid-column: 1;
@@ -454,11 +463,14 @@
       .detail-layout {
         grid-template-columns: minmax(240px, 26%) minmax(0, 1fr) min(330px, 25vw);
       }
+      .detail-layout.bare {
+        grid-template-columns: minmax(240px, 26%) minmax(0, 1fr) minmax(240px, 26%);
+      }
       .detail-drawings { width: min(330px, 25vw); }
     }
     @media (max-width: 900px) {
       .detail { padding: calc(var(--header-h, 0px) + 26px) 22px calc(44px + env(safe-area-inset-bottom)); }
-      .detail-layout {
+      .detail-layout, .detail-layout.bare {
         grid-template-columns: minmax(0, 1fr);
         row-gap: 34px;
       }
@@ -710,6 +722,7 @@
     function openDetail(slug) {
       const p = PROJECTS[slug];
       if (!p) return;
+      closeLightbox();
       currentSlug = slug;
       setPage('works');
       document.getElementById('dTitle').textContent = p.title;
@@ -754,6 +767,7 @@
       dDrawings.textContent = '';
       dDrawings.scrollTop = 0;
       dList = sheets.slice();
+      document.querySelector('.detail-layout').classList.toggle('bare', !sheets.length);
       if (!sheets.length) {
         dDrawings.classList.remove('on');
         return;
