@@ -525,7 +525,6 @@
     document.getElementById('backBtn').addEventListener('click', () => closeDetail(true));
     window.addEventListener('hashchange', route);
     window.addEventListener('popstate', route);
-    route();
 
     /* ---------- single-frame horizontal viewer ---------- */
     // measured photo sizes, so the frame hugs each photo and never jumps
@@ -683,6 +682,9 @@
       else if (e.key === 'ArrowLeft') { e.preventDefault(); flip(-1); }
       else if (e.key === 'Escape') closeDetail(true);
     });
+
+    /* start on the route the address asks for */
+    route();
   </script>
 </body>
 </html>
