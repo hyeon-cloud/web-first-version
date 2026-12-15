@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>kwon seokhyeon — works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #ffffff;
@@ -27,7 +30,8 @@
     html, body {
       background: var(--bg);
       color: var(--ink);
-      font-family: 'Helvetica Neue', Helvetica, 'Apple SD Gothic Neo', 'Pretendard', Arial, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-style: normal;
       font-weight: 400;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
@@ -52,7 +56,10 @@
       width: 100%;
       gap: 28px;
       flex-wrap: wrap;
+      /* the masthead keeps the original Helvetica Neue tone */
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     }
+    em, i { font-style: normal; }
     .site-name {
       background: none;
       border: none;
@@ -230,7 +237,7 @@
     }
     .detail-meta {
       font-size: 12.5px;
-      font-style: italic;
+      font-style: normal;
       line-height: 1.95;
       letter-spacing: 0.005em;
       color: var(--faint);
@@ -356,33 +363,32 @@
       <article class="feed">
         <section class="work" data-slug="rimowa">
           <div class="work-media natural">
-            <img src="images/rimowa/01.jpg" alt="Rimowa Flagship Seongsu — 01" />
+            <img src="images/rimowa/01.jpg" alt="RIMOWA FLAGSHIP SEONGSU — 01" />
           </div>
           <div class="work-cap">
-            <span class="work-code">• 2024 •</span>
-            <span class="work-title">Rimowa Flagship Seongsu</span>
+            <span class="work-title">RIMOWA FLAGSHIP SEONGSU</span>
           </div>
         </section>
 
         <div class="index">
           <div class="index-row">
             <span class="index-year">2026.11</span>
-            <span class="index-title">Es Muss Sein!</span>
+            <span class="index-title">ES MUSS SEIN!</span>
             <span class="index-note">images to come</span>
           </div>
           <div class="index-row">
             <span class="index-year">2026.11</span>
-            <span class="index-title">DAmeun Memorial Museum</span>
+            <span class="index-title">DAMEUN MEMORIAL MUSEUM</span>
             <span class="index-note">images to come</span>
           </div>
           <div class="index-row">
             <span class="index-year">2025.10</span>
-            <span class="index-title">Moving Stacks</span>
+            <span class="index-title">MOVING STACKS</span>
             <span class="index-note">images to come</span>
           </div>
           <div class="index-row">
             <span class="index-year">2023.06</span>
-            <span class="index-title">Vertical Void House</span>
+            <span class="index-title">VERTICAL VOID HOUSE</span>
             <span class="index-note">images to come</span>
           </div>
         </div>
@@ -446,7 +452,7 @@
     const PROJECTS = {
       rimowa: {
         code: '• 2024 • spatial',
-        title: 'Rimowa Flagship Seongsu',
+        title: 'RIMOWA FLAGSHIP SEONGSU',
         meta: [
           'Store, Gallery',
           'Interior, Furniture',
@@ -628,7 +634,7 @@
     }
 
     function caption(i) {
-      return 'Rimowa Flagship Seongsu — image ' + (i + 1) + ' of ' + list.length;
+      return 'RIMOWA FLAGSHIP SEONGSU — image ' + (i + 1) + ' of ' + list.length;
     }
 
     // put picture i on screen with no movement at all
