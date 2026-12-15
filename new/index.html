@@ -757,6 +757,9 @@
       if (dx <= -60) slide(index + 1, 1, dx);
       else if (dx >= 60) slide(index - 1, -1, dx);
       else springBack(dx);
+      // the click that follows a drag is not a page turn; a drag that ends
+      // without one must not swallow the next real click either
+      if (suppressClick) setTimeout(() => { suppressClick = false; }, 300);
     }
     frame.addEventListener('pointerup', endDrag);
     frame.addEventListener('pointercancel', endDrag);
