@@ -27,6 +27,14 @@
       }
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* the window's scrollbar space is always reserved: the list page scrolls and
+       the project view does not, and without this the masthead would shift by
+       half the scrollbar (~7.5px) between them. The project view is the fixed
+       point every other page now matches. */
+    html { scrollbar-gutter: stable; }
+    @supports not (scrollbar-gutter: stable) {
+      html { overflow-y: scroll; }
+    }
     html, body {
       background: var(--bg);
       color: var(--ink);
@@ -200,6 +208,8 @@
        hairline of the page behind can show along the seam; the opaque header
        sits above it and its height is kept as space at the top instead. */
     .detail {
+      /* one height for the picture frame and the drawing column beside it */
+      --frame-h: min(615px, 68vh);
       position: fixed;
       inset: 0;
       background: var(--bg);
@@ -284,7 +294,7 @@
     .gallery-frame {
       position: relative;
       width: 100%;
-      height: min(615px, 68vh);
+      height: var(--frame-h);
       background: var(--bg);
       overflow: hidden;
       touch-action: pan-y;
@@ -332,10 +342,44 @@
     }
     .gallery-frame.dragging .gzone { cursor: grabbing; }
 
+    /* Right-hand drawing column: the drawings scroll inside this box and the
+       page behind them stays still. Its top lines up with the picture frame
+       (the same 75px line the info column's title starts on) and it is as tall
+       as the frame. When a project has no drawings the box is empty, so the
+       third grid track still balances the frame in the middle of the window. */
+    .detail-drawings {
+      grid-column: 3;
+      justify-self: end;
+      width: min(392px, 21.5vw);
+      margin-top: 75px;
+      padding-right: 22px;
+      height: var(--frame-h);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: none;
+      scrollbar-width: thin;
+      scrollbar-color: var(--hair) transparent;
+    }
+    .detail-drawings.on { display: block; }
+    .detail-drawings::-webkit-scrollbar { width: 3px; }
+    .detail-drawings::-webkit-scrollbar-track { background: transparent; }
+    .detail-drawings::-webkit-scrollbar-thumb {
+      background: var(--hair);
+      border-radius: 3px;
+    }
+    .detail-drawings .sheet {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #fff;
+    }
+    .detail-drawings .sheet + .sheet { margin-top: 18px; }
+
     @media (max-width: 1180px) {
       .detail-layout {
         grid-template-columns: minmax(0, 1fr) min(640px, 46vw) minmax(0, 1fr);
       }
+      .detail-drawings { width: min(320px, 24vw); }
     }
     @media (max-width: 900px) {
       /* the name takes the left edge, `works · about` stay together at the right */
@@ -349,7 +393,20 @@
       .detail-side { grid-column: 1; justify-self: start; width: auto; max-width: none; padding: 0; }
       .detail-main { grid-column: 1; padding-top: 0; }
       .detail-title { font-size: 22px; margin-bottom: 22px; }
-      .gallery-frame { height: min(66vh, 520px); }
+      .detail { --frame-h: min(66vh, 520px); }
+      /* no side column on a phone: the drawings stack under the picture, and it
+         is the page itself that scrolls, so no inner scrolling box */
+      .detail-drawings {
+        grid-column: 1;
+        justify-self: stretch;
+        width: auto;
+        margin-top: 0;
+        padding-right: 0;
+        height: auto;
+        overflow: visible;
+        overscroll-behavior: auto;
+      }
+      .detail-drawings .sheet + .sheet { margin-top: 14px; }
       .feed, .text-page { margin-top: 64px; }
     }
   </style>
@@ -458,6 +515,7 @@
           </div>
         </div>
       </div>
+      <aside class="detail-drawings" id="dDrawings" aria-label="drawings"></aside>
     </div>
   </div>
 
@@ -477,7 +535,8 @@
           '2024. 10. - 2024. 12.'
         ],
         images: Array.from({ length: RIMOWA_COUNT }, (_, i) =>
-          'images/rimowa/' + String(i + 1).padStart(2, '0') + '.jpg')
+          'images/rimowa/' + String(i + 1).padStart(2, '0') + '.jpg'),
+        drawings: ['01', '02', '03'].map(n => 'images/rimowa/drawing/' + n + '.png')
       },
       dameun: {
         code: '• 2026 • spatial',
@@ -574,6 +633,8 @@
         gLayers.forEach(el => { el.removeAttribute('src'); el.classList.remove('on'); });
       }
 
+      renderDrawings(p);
+
       if (!detail.classList.contains('open')) savedScroll = window.scrollY || 0;
       window.scrollTo(0, 0);
       syncHeaderHeight();
@@ -581,6 +642,29 @@
       document.body.classList.add('locked');
       document.body.classList.add('detail-open');
       detail.scrollTop = 0;
+    }
+
+    /* the drawing column beside the frame: the sheets stack top to bottom and
+       scroll inside their own fixed-height box, so the page never moves */
+    const dDrawings = document.getElementById('dDrawings');
+
+    function renderDrawings(p) {
+      const sheets = (p && p.drawings) || [];
+      dDrawings.textContent = '';
+      dDrawings.scrollTop = 0;
+      if (!sheets.length) {
+        dDrawings.classList.remove('on');
+        return;
+      }
+      sheets.forEach((src, i) => {
+        const im = document.createElement('img');
+        im.className = 'sheet';
+        im.src = src;
+        im.alt = (p.title || 'drawing') + ' — drawing ' + (i + 1) + ' of ' + sheets.length;
+        im.draggable = false;
+        dDrawings.appendChild(im);
+      });
+      dDrawings.classList.add('on');
     }
 
     function closeDetail(updateHash) {
