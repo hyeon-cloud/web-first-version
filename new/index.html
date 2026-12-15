@@ -112,6 +112,14 @@
       flex-direction: column;
       align-items: flex-start;
       padding-top: 6px;
+      /* shut, the two labels are out of reach of the keyboard and of a reader;
+         they come back the moment the name is pressed */
+      visibility: hidden;
+      transition: visibility 0s linear 340ms;
+    }
+    .nav.open .nav-inner {
+      visibility: visible;
+      transition: visibility 0s linear 0s;
     }
     .nav-inner > * {
       opacity: 0;
@@ -725,6 +733,7 @@
       const p = PROJECTS[slug];
       if (!p) return;
       closeLightbox();
+      setMenu(false);
       currentSlug = slug;
       setPage('works');
       document.getElementById('dTitle').textContent = p.title;
