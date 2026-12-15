@@ -370,15 +370,19 @@
           </div>
         </section>
 
+        <section class="work" data-slug="dameun">
+          <div class="work-media natural">
+            <img src="images/dameun/01.jpg" alt="DAMEUN MEMORIAL MUSEUM — 01" />
+          </div>
+          <div class="work-cap">
+            <span class="work-title">DAMEUN MEMORIAL MUSEUM</span>
+          </div>
+        </section>
+
         <div class="index">
           <div class="index-row">
             <span class="index-year">2026.11</span>
             <span class="index-title">ES MUSS SEIN!</span>
-            <span class="index-note">images to come</span>
-          </div>
-          <div class="index-row">
-            <span class="index-year">2026.11</span>
-            <span class="index-title">DAMEUN MEMORIAL MUSEUM</span>
             <span class="index-note">images to come</span>
           </div>
           <div class="index-row">
@@ -449,6 +453,7 @@
   <script>
     /* ---------- projects ---------- */
     const RIMOWA_COUNT = 27;
+    const DAMEUN_COUNT = 39;
     const PROJECTS = {
       rimowa: {
         code: '• 2024 • spatial',
@@ -461,6 +466,18 @@
         ],
         images: Array.from({ length: RIMOWA_COUNT }, (_, i) =>
           'images/rimowa/' + String(i + 1).padStart(2, '0') + '.jpg')
+      },
+      dameun: {
+        code: '• 2026 • spatial',
+        title: 'DAMEUN MEMORIAL MUSEUM',
+        meta: [
+          'Memorial Museum, Columbarium',
+          'Architecture, Interior',
+          '97-1, Hapjeong-dong, Mapo-gu, Seoul',
+          '2026. 11.'
+        ],
+        images: Array.from({ length: DAMEUN_COUNT }, (_, i) =>
+          'images/dameun/' + String(i + 1).padStart(2, '0') + '.jpg')
       }
     };
 
@@ -634,7 +651,9 @@
     }
 
     function caption(i) {
-      return 'RIMOWA FLAGSHIP SEONGSU — image ' + (i + 1) + ' of ' + list.length;
+      const p = PROJECTS[currentSlug];
+      const title = (p && p.title) || '';
+      return title + ' — image ' + (i + 1) + ' of ' + list.length;
     }
 
     // put picture i on screen with no movement at all
