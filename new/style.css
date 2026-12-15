@@ -496,4 +496,8 @@ body.detail-open main { display: none; }
   }
   .detail-drawings .sheet + .sheet { margin-top: 14px; }
   .feed, .text-page { margin-top: 64px; }
+  /* on a phone the caption reads from the photo's own left edge, not from
+     the middle of it; the photo fills the card, so the card's left edge is
+     the photo's left edge */
+  .work { text-align: left; }
 }
