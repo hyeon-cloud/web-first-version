@@ -357,10 +357,13 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       display: none;
-      scrollbar-width: thin;
       scrollbar-color: var(--hair) transparent;
     }
     .detail-drawings.on { display: block; }
+    /* a 3px hairline in Chrome and Safari; Firefox keeps its thin bar */
+    @supports (-moz-appearance: none) {
+      .detail-drawings { scrollbar-width: thin; }
+    }
     .detail-drawings::-webkit-scrollbar { width: 3px; }
     .detail-drawings::-webkit-scrollbar-track { background: transparent; }
     .detail-drawings::-webkit-scrollbar-thumb {
