@@ -263,12 +263,13 @@
       font-size: 15px;
       font-weight: 400;
       line-height: 1;
-      color: var(--muted);
+      color: var(--ink);
+      opacity: 0.5;
       cursor: pointer;
-      transition: color 0.2s ease, opacity 0.2s ease;
+      transition: opacity 0.2s ease;
     }
-    .gbtn:hover:not([disabled]) { color: var(--ink); }
-    .gbtn[disabled] { opacity: 0.22; cursor: default; }
+    .gbtn:hover:not([disabled]) { opacity: 1; }
+    .gbtn[disabled] { opacity: 0.14; cursor: default; }
     .gallery-bar {
       border-top: 1px solid var(--hair);
       margin-top: 10px;
