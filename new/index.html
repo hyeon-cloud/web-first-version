@@ -86,59 +86,26 @@
       cursor: pointer;
       text-align: center;
     }
-    .work.static { cursor: default; }
     .work-media {
       width: 100%;
       background: var(--surface);
       overflow: hidden;
-      aspect-ratio: 4 / 3;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .work-media.tall {
-      aspect-ratio: 4 / 4.6;
-    }
     /* photo card: show the whole frame, never crop */
     .work-media.natural {
-      aspect-ratio: auto;
       background: var(--bg);
     }
     .work-media img {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
+      height: auto;
       display: block;
       transition: opacity 0.25s ease;
     }
-    .work-media.natural img {
-      height: auto;
-      object-fit: contain;
-    }
     .work:hover .work-media img {
       opacity: 0.9;
-    }
-    .work.static:hover .work-media img { opacity: 1; }
-    .plate {
-      width: 100%;
-      height: 100%;
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      text-align: left;
-      background: var(--surface);
-    }
-    .plate-code {
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-    }
-    .plate-name {
-      font-size: clamp(22px, 4vw, 30px);
-      font-weight: 300;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
     }
     .work-cap {
       margin-top: 14px;
@@ -155,6 +122,31 @@
     .work-title {
       color: var(--ink);
       font-weight: 400;
+    }
+
+    /* Index of projects whose images are not in yet */
+    .index {
+      border-top: 1px solid var(--hair);
+      text-align: left;
+    }
+    .index-row {
+      display: grid;
+      grid-template-columns: 72px 1fr auto;
+      gap: 14px;
+      align-items: baseline;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--hair);
+    }
+    .index-year,
+    .index-note {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .index-title {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--ink);
     }
 
     /* Studio & Notes views */
@@ -317,61 +309,28 @@
           </div>
         </section>
 
-        <section class="work static">
-          <div class="work-media">
-            <div class="plate">
-              <div class="plate-code">2026.11</div>
-              <div class="plate-name">Es Muss Sein!</div>
-              <div class="plate-code">images to come</div>
-            </div>
+        <div class="index">
+          <div class="index-row">
+            <span class="index-year">2026.11</span>
+            <span class="index-title">Es Muss Sein!</span>
+            <span class="index-note">images to come</span>
           </div>
-          <div class="work-cap">
-            <span class="work-code">• 2026 •</span>
-            <span class="work-title">Es Muss Sein!</span>
+          <div class="index-row">
+            <span class="index-year">2026.11</span>
+            <span class="index-title">DAmeun Memorial Museum</span>
+            <span class="index-note">images to come</span>
           </div>
-        </section>
-
-        <section class="work static">
-          <div class="work-media">
-            <div class="plate">
-              <div class="plate-code">2026.11</div>
-              <div class="plate-name">DAmeun Memorial Museum</div>
-              <div class="plate-code">images to come</div>
-            </div>
+          <div class="index-row">
+            <span class="index-year">2025.10</span>
+            <span class="index-title">Moving Stacks</span>
+            <span class="index-note">images to come</span>
           </div>
-          <div class="work-cap">
-            <span class="work-code">• 2026 •</span>
-            <span class="work-title">DAmeun Memorial Museum</span>
+          <div class="index-row">
+            <span class="index-year">2023.06</span>
+            <span class="index-title">Vertical Void House</span>
+            <span class="index-note">images to come</span>
           </div>
-        </section>
-
-        <section class="work static">
-          <div class="work-media">
-            <div class="plate">
-              <div class="plate-code">2025.10</div>
-              <div class="plate-name">Moving Stacks</div>
-              <div class="plate-code">images to come</div>
-            </div>
-          </div>
-          <div class="work-cap">
-            <span class="work-code">• 2025 •</span>
-            <span class="work-title">Moving Stacks</span>
-          </div>
-        </section>
-
-        <section class="work static">
-          <div class="work-media">
-            <div class="plate">
-              <div class="plate-code">2023.06</div>
-              <div class="plate-name">Vertical Void House</div>
-              <div class="plate-code">images to come</div>
-            </div>
-          </div>
-          <div class="work-cap">
-            <span class="work-code">• 2023 •</span>
-            <span class="work-title">Vertical Void House</span>
-          </div>
-        </section>
+        </div>
       </article>
     </div>
 
