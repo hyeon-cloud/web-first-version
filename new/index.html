@@ -187,18 +187,22 @@
     }
     .text-body p + p { margin-top: 8px; }
 
-    /* Detail View: left title + info, centred fixed viewer, under the header */
+    /* Detail View: left title + info, centred fixed viewer, under the header.
+       It covers the whole window (not from the header's rounded height), so no
+       hairline of the page behind can show along the seam; the opaque header
+       sits above it and its height is kept as space at the top instead. */
     .detail {
       position: fixed;
       inset: 0;
-      top: var(--header-h, 0px);
       background: var(--bg);
       z-index: 40;
       overflow-y: auto;
       display: none;
-      padding: 34px 22px calc(48px + env(safe-area-inset-bottom));
+      padding: calc(var(--header-h, 0px) + 34px) 22px calc(48px + env(safe-area-inset-bottom));
     }
     .detail.open { display: block; }
+    /* while a project is open nothing of the list stays behind the viewer */
+    body.detail-open main { display: none; }
     .detail-layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr) min(820px, 52vw) minmax(0, 1fr);
@@ -264,8 +268,7 @@
       cursor: pointer;
       transition: opacity 0.2s ease;
     }
-    .gbtn:hover:not([disabled]) { opacity: 1; }
-    .gbtn[disabled] { opacity: 0.14; cursor: default; }
+    .gbtn:hover { opacity: 1; }
     .gallery-frame {
       position: relative;
       width: 100%;
@@ -306,16 +309,15 @@
     @media (hover: hover) and (pointer: fine) {
       .gzone { display: block; }
     }
+    /* one thin pure-white stroke, no dark outline */
     .gzone.prev {
       left: 0;
-      cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Cpath%20d='M17%206%20L8%2014%20L17%2022'%20fill='none'%20stroke='%23ffffff'%20stroke-width='4.6'%20stroke-linecap='round'%20stroke-linejoin='round'%20opacity='.9'/%3E%3Cpath%20d='M17%206%20L8%2014%20L17%2022'%20fill='none'%20stroke='%23111111'%20stroke-width='1.4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E") 8 14, w-resize;
+      cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Cpath%20d='M17%206%20L8%2014%20L17%2022'%20fill='none'%20stroke='%23ffffff'%20stroke-width='1.4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E") 8 14, w-resize;
     }
     .gzone.next {
       right: 0;
-      cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Cpath%20d='M11%206%20L20%2014%20L11%2022'%20fill='none'%20stroke='%23ffffff'%20stroke-width='4.6'%20stroke-linecap='round'%20stroke-linejoin='round'%20opacity='.9'/%3E%3Cpath%20d='M11%206%20L20%2014%20L11%2022'%20fill='none'%20stroke='%23111111'%20stroke-width='1.4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E") 19 14, e-resize;
+      cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Cpath%20d='M11%206%20L20%2014%20L11%2022'%20fill='none'%20stroke='%23ffffff'%20stroke-width='1.4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E") 19 14, e-resize;
     }
-    /* nothing to turn to in that direction */
-    .gzone.off { cursor: default; }
     .gallery-frame.dragging .gzone { cursor: grabbing; }
 
     @media (max-width: 1180px) {
@@ -326,7 +328,7 @@
       .detail-side { max-width: 250px; }
     }
     @media (max-width: 900px) {
-      .detail { padding: 26px 22px calc(44px + env(safe-area-inset-bottom)); }
+      .detail { padding: calc(var(--header-h, 0px) + 26px) 22px calc(44px + env(safe-area-inset-bottom)); }
       .detail-layout {
         grid-template-columns: minmax(0, 1fr);
         row-gap: 34px;
@@ -423,7 +425,7 @@
         <div class="gallery" id="gallery" hidden>
           <div class="gallery-inner" id="gInner">
             <div class="gnav">
-              <button class="gbtn prev" id="gPrev" aria-label="previous image" disabled>&lt;</button>
+              <button class="gbtn prev" id="gPrev" aria-label="previous image">&lt;</button>
               <button class="gbtn next" id="gNext" aria-label="next image">&gt;</button>
             </div>
             <div class="gallery-frame" id="gFrame">
@@ -531,12 +533,14 @@
       syncHeaderHeight();
       detail.classList.add('open');
       document.body.classList.add('locked');
+      document.body.classList.add('detail-open');
       detail.scrollTop = 0;
     }
 
     function closeDetail(updateHash) {
       detail.classList.remove('open');
       document.body.classList.remove('locked');
+      document.body.classList.remove('detail-open');
       currentSlug = null;
       if (updateHash !== false && location.hash) {
         history.pushState(null, '', location.pathname + location.search);
@@ -579,7 +583,7 @@
     let gSettling = null;
     let gAnimating = false;
     const gPre = new Map();
-    const SLIDE = 'transform 300ms cubic-bezier(.22,.61,.36,1)';
+    const SLIDE = 'transform 480ms cubic-bezier(.22,.61,.36,1)';
 
     function preload(i) {
       if (i < 0 || i >= list.length) return;
@@ -618,10 +622,9 @@
     }
 
     function updateControls() {
-      gPrev.disabled = index === 0;
-      gNext.disabled = index === list.length - 1;
-      gZonePrev.classList.toggle('off', index === 0);
-      gZoneNext.classList.toggle('off', index === list.length - 1);
+      // the viewer loops, so both directions always turn the page
+      gPrev.disabled = false;
+      gNext.disabled = false;
     }
 
     function caption(i) {
@@ -640,18 +643,27 @@
       el.alt = caption(i);
       resetLayer(el);
       updateControls();
-      preload(i + 1);
-      preload(i - 1);
+      preload(wrap(i + 1));
+      preload(wrap(i - 1));
       const apply = () => { if (my === gTok) el.classList.add('on'); };
       if (el.decode) el.decode().then(apply, apply);
       else if (el.complete) apply();
       else el.onload = apply;
     }
 
+    // wrap a photo number around the loop, so 1 steps back to the last and the
+    // last steps on to 1
+    function wrap(i) {
+      const n = list.length;
+      if (!n) return 0;
+      return ((i % n) + n) % n;
+    }
+
     // turn to picture i: the old one leaves as the new one arrives, one
     // horizontal move of the frame's width, at full opacity throughout
     function slide(i, dir, fromOffset) {
-      const target = Math.max(0, Math.min(list.length - 1, i));
+      if (!list.length) return;
+      const target = wrap(i);
       if (target === index && !gAnimating) { springBack(fromOffset); return; }
       settleNow();
 
@@ -676,8 +688,8 @@
         gFront = 1 - gFront;
         gAnimating = true;
         updateControls();
-        preload(target + 1);
-        preload(target - 1);
+        preload(wrap(target + 1));
+        preload(wrap(target - 1));
         incoming.style.transition = SLIDE;
         outgoing.style.transition = SLIDE;
         requestAnimationFrame(() => {
@@ -685,7 +697,7 @@
           incoming.style.transform = 'translateX(0)';
           outgoing.style.transform = 'translateX(' + (-dir * W) + 'px)';
         });
-        gSettling = setTimeout(settleNow, 320);
+        gSettling = setTimeout(settleNow, 500);
       };
 
       if (incoming.decode) incoming.decode().then(begin, begin);
@@ -740,12 +752,9 @@
       if (!dragging) return;
       dragX = e.clientX - dragStart;
       if (Math.abs(dragX) > 8) suppressClick = true;
-      let d = dragX;
-      // resist at the ends
-      if ((index === 0 && d > 0) || (index === list.length - 1 && d < 0)) d *= 0.35;
       const el = gLayers[gFront];
       el.style.transition = 'none';
-      el.style.transform = 'translateX(' + d + 'px)';
+      el.style.transform = 'translateX(' + dragX + 'px)';
     });
 
     function endDrag() {
