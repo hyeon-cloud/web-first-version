@@ -27,11 +27,11 @@
       }
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    /* the window's scrollbar space is always reserved: the list page scrolls and
-       the project view does not, and without this the masthead would shift by
-       half the scrollbar (~7.5px) between them. The project view is the fixed
-       point every other page now matches. */
-    html { scrollbar-gutter: stable; }
+    /* the window's scrollbar space is reserved on both sides, so the page keeps
+       the true centre of the window and the masthead holds one x whether the
+       page scrolls (works, no drawings) or does not (about, the project view).
+       Without it the header would jump by half the scrollbar, ~7.5px. */
+    html { scrollbar-gutter: stable both-edges; }
     @supports not (scrollbar-gutter: stable) {
       html { overflow-y: scroll; }
     }
