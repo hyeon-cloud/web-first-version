@@ -507,9 +507,9 @@ body.detail-open main { display: none; }
   }
   .detail-drawings .sheet + .sheet { margin-top: 14px; }
   .feed, .text-page { margin-top: 64px; }
-  /* a phone's column is narrower, so the same 44px would read wider; 40px
+  /* a phone's column is narrower, so the same 44px would read wider; 30px
      keeps the rhythm without letting the gap outgrow the caption */
-  .feed { gap: 40px; }
+  .feed { gap: 30px; }
   /* on a phone the caption reads from the photo's own left edge, not from
      the middle of it; the photo fills the card, so the card's left edge is
      the photo's left edge */
