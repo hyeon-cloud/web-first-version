@@ -59,9 +59,11 @@
       z-index: 2000;
       background: var(--bg);
       /* the plate itself is fixed, so the header only holds its line as space:
-         93px, the line the feed and the project view start from */
+         93px, the line the feed and the project view start from. It passes
+         clicks through, so its band never swallows a click on the page below */
       padding: 28px 0 65px;
       text-align: left;
+      pointer-events: none;
     }
     .topbar {
       position: fixed;
@@ -274,7 +276,8 @@
     .detail-main {
       grid-column: 2;
       min-width: 0;
-      padding-top: 40px;
+      /* the frame gives this air to the drawing column beside it */
+      padding: 40px 48px 0 0;
     }
     .detail-title {
       font-size: clamp(16px, 1.3vw, 18px);
@@ -460,7 +463,7 @@
         row-gap: 34px;
       }
       .detail-side { grid-column: 1; justify-self: start; width: auto; max-width: none; padding: 0; }
-      .detail-main { grid-column: 1; padding-top: 0; }
+      .detail-main { grid-column: 1; padding: 0; }
       .detail-title { font-size: 17px; margin-bottom: 22px; }
       .detail { --frame-h: min(66vh, 520px); }
       /* no side column on a phone: the drawings stack under the picture, and it
@@ -1011,8 +1014,8 @@
        enlarged the arrows walk the sheets instead of the photographs */
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
-        if (lightbox.classList.contains('open')) { closeLightbox(); return; }
         if (navMenu.classList.contains('open')) { setMenu(false); return; }
+        if (lightbox.classList.contains('open')) { closeLightbox(); return; }
         if (detail.classList.contains('open')) closeDetail(true);
         return;
       }
