@@ -514,4 +514,7 @@ body.detail-open main { display: none; }
      the middle of it; the photo fills the card, so the card's left edge is
      the photo's left edge */
   .work { text-align: left; }
+  /* a narrower photo leaves less to bridge, so the caption sits 10px under it
+     instead of the desktop's 14px */
+  .work-cap { margin-top: 10px; }
 }
