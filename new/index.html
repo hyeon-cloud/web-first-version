@@ -584,10 +584,19 @@
     function preload(i) {
       if (i < 0 || i >= list.length) return;
       const src = list[i];
-      if (gPre.has(src)) return;
+      if (gPre.has(src)) {
+        // refresh its place in the small keep-warm window
+        const held = gPre.get(src);
+        gPre.delete(src);
+        gPre.set(src, held);
+        return;
+      }
       const im = new Image();
       im.src = src;
+      // decode now, so turning to it starts the slide at once
+      if (im.decode) im.decode().catch(() => {});
       gPre.set(src, im);
+      while (gPre.size > 4) gPre.delete(gPre.keys().next().value);
     }
 
     function frameW() { return frame.clientWidth || 600; }
