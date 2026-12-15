@@ -405,15 +405,17 @@
 
     navBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        navBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const p = btn.dataset.page;
-        worksPage.classList.toggle('hidden', p !== 'works');
-        aboutPage.classList.toggle('active', p === 'about');
-        if (p !== 'works' && detail.classList.contains('open')) closeDetail(true);
+        setPage(btn.dataset.page);
+        if (btn.dataset.page !== 'works' && detail.classList.contains('open')) closeDetail(true);
         window.scrollTo({ top: 0, behavior: 'instant' });
       });
     });
+
+    function setPage(p) {
+      navBtns.forEach(b => b.classList.toggle('active', b.dataset.page === p));
+      worksPage.classList.toggle('hidden', p !== 'works');
+      aboutPage.classList.toggle('active', p === 'about');
+    }
 
     /* ---------- detail view + hash route ---------- */
     const detail = document.getElementById('detail');
@@ -432,6 +434,7 @@
       const p = PROJECTS[slug];
       if (!p) return;
       currentSlug = slug;
+      setPage('works');
       document.getElementById('dCode').textContent = p.code;
       document.getElementById('dTitle').textContent = p.title;
       document.getElementById('dDesc').textContent = p.desc || '';
