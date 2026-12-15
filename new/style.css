@@ -84,10 +84,17 @@ em, i { font-style: normal; }
   border: none;
   padding: 0;
   font-family: inherit;
-  font-size: 18px;
+  /* desktop reads the masthead at twice the phone's 18px (see the phone
+     block at the end), so the name and the two labels under it carry the
+     window; the phone keeps 18px */
+  font-size: 36px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.55;
+  /* at 36px the old 1.55 leading would stack the three folds down to the
+     first photo's top edge (y 202); 1.2 keeps the name and the two labels
+     one tight block that ends clear of the page's start line, while the
+     name still sits on its 28px top */
+  line-height: 1.2;
   /* resting, the name is the same grey as a folded `works` / `about`; it
      turns black as the menu unfolds, and back to grey when it folds away */
   color: var(--muted);
@@ -133,10 +140,10 @@ em, i { font-style: normal; }
   background: none;
   border: none;
   font-family: inherit;
-  font-size: 18px;
+  font-size: 36px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.55;
+  line-height: 1.2;
   color: var(--muted);
   cursor: pointer;
   padding: 0;
@@ -484,6 +491,10 @@ body.detail-open main { display: none; }
   .detail-drawings { width: min(330px, 25vw); }
 }
 @media (max-width: 900px) {
+  /* a phone keeps the masthead at 18px and its own airy leading: the doubled
+     desktop size would take most of a narrow window, so the name and the
+     labels stay half of it */
+  .site-name, .nav-btn { font-size: 18px; line-height: 1.55; }
   .detail { padding: calc(var(--header-h, 0px) + 26px) 22px calc(44px + env(safe-area-inset-bottom)); }
   .detail-layout, .detail-layout.bare {
     grid-template-columns: minmax(0, 1fr);
