@@ -33,6 +33,7 @@
     body {
       padding: 0 22px calc(72px + env(safe-area-inset-bottom));
     }
+    body.locked { overflow: hidden; }
 
     /* Full-width Minimal Header */
     header {
@@ -85,6 +86,7 @@
       cursor: pointer;
       text-align: center;
     }
+    .work.static { cursor: default; }
     .work-media {
       width: 100%;
       background: var(--surface);
@@ -97,6 +99,11 @@
     .work-media.tall {
       aspect-ratio: 4 / 4.6;
     }
+    /* photo card: show the whole frame, never crop */
+    .work-media.natural {
+      aspect-ratio: auto;
+      background: var(--bg);
+    }
     .work-media img {
       width: 100%;
       height: 100%;
@@ -104,9 +111,14 @@
       display: block;
       transition: opacity 0.25s ease;
     }
+    .work-media.natural img {
+      height: auto;
+      object-fit: contain;
+    }
     .work:hover .work-media img {
       opacity: 0.9;
     }
+    .work.static:hover .work-media img { opacity: 1; }
     .plate {
       width: 100%;
       height: 100%;
@@ -173,7 +185,7 @@
     }
     .text-body p + p { margin-top: 8px; }
 
-    /* Detail Overlay */
+    /* Detail View */
     .detail {
       position: fixed;
       inset: 0;
@@ -185,7 +197,7 @@
     }
     .detail.open { display: block; }
     .detail-inner {
-      max-width: 640px;
+      max-width: 720px;
       margin: 0 auto;
     }
     .back-btn {
@@ -209,23 +221,13 @@
       font-size: 24px;
       font-weight: 400;
       letter-spacing: -0.02em;
-      margin-bottom: 24px;
-    }
-    .detail-media {
-      width: 100%;
-      background: var(--surface);
-      margin-bottom: 24px;
-    }
-    .detail-media img {
-      width: 100%;
-      height: auto;
-      display: block;
+      margin-bottom: 22px;
     }
     .detail-desc {
       font-size: 14px;
       color: var(--ink);
       line-height: 1.75;
-      margin-bottom: 20px;
+      margin: 22px 0 20px;
     }
     .detail-spec {
       border-top: 1px solid var(--hair);
@@ -236,6 +238,58 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
+    }
+
+    /* Single-frame horizontal viewer */
+    .gallery { margin: 0 0 4px; }
+    .gallery-frame {
+      position: relative;
+      width: 100%;
+      height: clamp(300px, 62vh, 560px);
+      background: var(--bg);
+      overflow: hidden;
+      touch-action: pan-y;
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: grab;
+    }
+    .gallery-frame.dragging { cursor: grabbing; }
+    .gallery-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      will-change: transform, opacity;
+      -webkit-user-drag: none;
+      user-select: none;
+    }
+    .gbtn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      padding: 10px 8px;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 400;
+      line-height: 1;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+    .gbtn:hover:not([disabled]) { color: var(--ink); }
+    .gbtn[disabled] { opacity: 0.18; cursor: default; }
+    .gbtn.prev { left: 0; }
+    .gbtn.next { right: 0; }
+    .gallery-bar {
+      border-top: 1px solid var(--hair);
+      margin-top: 10px;
+      padding-top: 10px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-align: center;
     }
   </style>
 </head>
@@ -253,41 +307,69 @@
   <main>
     <div class="feed-wrap" id="page-works">
       <article class="feed">
-        <section class="work" data-cat="furniture" data-code="f01" data-title="sitting tool — 앉다, 2024" data-spec="brushed stainless steel, walnut" data-img="furniture-01.png" data-desc="의자라는 고정된 형태 대신 '앉는 도구'라는 본질에서 출발한 가구 디자인 작업입니다. 차가운 브러시드 스틸과 따뜻한 월넛 우드가 만나는 비례와 물성의 대비를 탐구했습니다.">
-          <div class="work-media tall">
-            <img src="furniture-01.png" alt="f01 sitting tool" />
+        <section class="work" data-slug="rimowa">
+          <div class="work-media natural">
+            <img src="images/rimowa/01.jpg" alt="Rimowa Flagship Seongsu — 01" />
           </div>
           <div class="work-cap">
-            <span class="work-code">• f01 •</span>
-            <span class="work-title">sitting tool — 앉다, 2024</span>
+            <span class="work-code">• 2024 •</span>
+            <span class="work-title">Rimowa Flagship Seongsu</span>
           </div>
         </section>
 
-        <section class="work" data-cat="lighting" data-code="l02" data-title="산으로 밝히다, 2024" data-spec="hanji, steel wire" data-img="" data-desc="박서보 화백의 묘법에서 영감을 받아 한지와 철사의 물성으로 빛의 결을 쌓아 올린 조명 제작 작업입니다. 실제 작업 사진으로 교체할 자리입니다.">
+        <section class="work static">
           <div class="work-media">
             <div class="plate">
-              <div class="plate-code">• l02 • lighting</div>
-              <div class="plate-name">산으로 밝히다</div>
-              <div class="plate-code">hanji · steel wire · 2024</div>
+              <div class="plate-code">2026.11</div>
+              <div class="plate-name">Es Muss Sein!</div>
+              <div class="plate-code">images to come</div>
             </div>
           </div>
           <div class="work-cap">
-            <span class="work-code">• l02 •</span>
-            <span class="work-title">산으로 밝히다, 2024</span>
+            <span class="work-code">• 2026 •</span>
+            <span class="work-title">Es Muss Sein!</span>
           </div>
         </section>
 
-        <section class="work" data-cat="spatial" data-code="s03" data-title="graduation exhibition — 사춘, 2026" data-spec="exhibition design, fabrication" data-img="" data-desc="국민대학교 공간디자인학과 졸업전시 프로젝트. 공간 구성과 목공·금속 집기 제작, 전시 서문과 도면 아카이브를 담을 자리입니다.">
+        <section class="work static">
           <div class="work-media">
             <div class="plate">
-              <div class="plate-code">• s03 • spatial</div>
-              <div class="plate-name">graduation exhibition — 사춘</div>
-              <div class="plate-code">kookmin univ. · seoul · 2026</div>
+              <div class="plate-code">2026.11</div>
+              <div class="plate-name">DAmeun Memorial Museum</div>
+              <div class="plate-code">images to come</div>
             </div>
           </div>
           <div class="work-cap">
-            <span class="work-code">• s03 •</span>
-            <span class="work-title">graduation exhibition — 사춘, 2026</span>
+            <span class="work-code">• 2026 •</span>
+            <span class="work-title">DAmeun Memorial Museum</span>
+          </div>
+        </section>
+
+        <section class="work static">
+          <div class="work-media">
+            <div class="plate">
+              <div class="plate-code">2025.10</div>
+              <div class="plate-name">Moving Stacks</div>
+              <div class="plate-code">images to come</div>
+            </div>
+          </div>
+          <div class="work-cap">
+            <span class="work-code">• 2025 •</span>
+            <span class="work-title">Moving Stacks</span>
+          </div>
+        </section>
+
+        <section class="work static">
+          <div class="work-media">
+            <div class="plate">
+              <div class="plate-code">2023.06</div>
+              <div class="plate-name">Vertical Void House</div>
+              <div class="plate-code">images to come</div>
+            </div>
+          </div>
+          <div class="work-cap">
+            <span class="work-code">• 2023 •</span>
+            <span class="work-title">Vertical Void House</span>
           </div>
         </section>
       </article>
@@ -317,29 +399,21 @@
         </div>
       </div>
     </section>
-
-    <section class="text-page" id="page-texts">
-      <div class="text-block">
-        <div class="text-label">01 / On Objects</div>
-        <div class="text-body">
-          <p>가구는 공간 안에 놓이는 가장 작은 건축이다. 형태를 먼저 그리기보다 재료가 견디는 힘과 손이 닿는 감각에서 시작한다.</p>
-        </div>
-      </div>
-      <div class="text-block">
-        <div class="text-label">02 / Note</div>
-        <div class="text-body">
-          <p>이 영역은 전시 서문이나 작업 노트, 재료 실험 기록을 차곡차곡 쌓아 두는 텍스트 아카이브입니다.</p>
-        </div>
-      </div>
-    </section>
   </main>
 
   <div class="detail" id="detail">
     <div class="detail-inner">
-      <button class="back-btn" id="backBtn">← Works</button>
+      <button class="back-btn" id="backBtn">← works</button>
       <div class="detail-code" id="dCode"></div>
-      <div class="detail-title" id="dTitle"></div>
-      <div class="detail-media" id="dMedia"></div>
+      <h1 class="detail-title" id="dTitle"></h1>
+      <div class="gallery" id="gallery" hidden>
+        <div class="gallery-frame" id="gFrame">
+          <img id="gImg" alt="" />
+          <button class="gbtn prev" id="gPrev" aria-label="previous image" disabled>←</button>
+          <button class="gbtn next" id="gNext" aria-label="next image">→</button>
+        </div>
+        <div class="gallery-bar"><span id="gCount"></span></div>
+      </div>
       <div class="detail-desc" id="dDesc"></div>
       <div class="detail-spec">
         <span id="dSpec"></span>
@@ -349,6 +423,20 @@
   </div>
 
   <script>
+    /* ---------- projects ---------- */
+    const RIMOWA_COUNT = 29;
+    const PROJECTS = {
+      rimowa: {
+        code: '• 2024 • spatial',
+        title: 'Rimowa Flagship Seongsu',
+        desc: '성수 리모와 플래그십 스토어 공간 디자인. 2024.12.',
+        spec: 'spatial design · 29 renderings',
+        images: Array.from({ length: RIMOWA_COUNT }, (_, i) =>
+          'images/rimowa/' + String(i + 1).padStart(2, '0') + '.jpg')
+      }
+    };
+
+    /* ---------- works / about ---------- */
     const navBtns = document.querySelectorAll('.nav-btn');
     const worksPage = document.getElementById('page-works');
     const aboutPage = document.getElementById('page-about');
@@ -360,31 +448,196 @@
         const p = btn.dataset.page;
         worksPage.classList.toggle('hidden', p !== 'works');
         aboutPage.classList.toggle('active', p === 'about');
+        if (p !== 'works' && detail.classList.contains('open')) closeDetail(true);
         window.scrollTo({ top: 0, behavior: 'instant' });
       });
     });
 
-    const works = document.querySelectorAll('.work');
-
+    /* ---------- detail view + hash route ---------- */
     const detail = document.getElementById('detail');
-    works.forEach(w => {
-      w.addEventListener('click', () => {
-        document.getElementById('dCode').textContent = '• ' + w.dataset.code + ' • ' + w.dataset.cat;
-        document.getElementById('dTitle').textContent = w.dataset.title;
-        document.getElementById('dDesc').textContent = w.dataset.desc;
-        document.getElementById('dSpec').textContent = w.dataset.spec;
-        const media = document.getElementById('dMedia');
-        if (w.dataset.img) {
-          media.innerHTML = '<img src="' + w.dataset.img + '" alt="" />';
-          media.style.display = 'block';
-        } else {
-          media.innerHTML = '';
-          media.style.display = 'none';
-        }
-        detail.classList.add('open');
+    const gallery = document.getElementById('gallery');
+    const frame = document.getElementById('gFrame');
+    const gImg = document.getElementById('gImg');
+    const gPrev = document.getElementById('gPrev');
+    const gNext = document.getElementById('gNext');
+    const gCount = document.getElementById('gCount');
+
+    let currentSlug = null;
+    let index = 0;
+    let list = [];
+
+    function openDetail(slug) {
+      const p = PROJECTS[slug];
+      if (!p) return;
+      currentSlug = slug;
+      document.getElementById('dCode').textContent = p.code;
+      document.getElementById('dTitle').textContent = p.title;
+      document.getElementById('dDesc').textContent = p.desc || '';
+      document.getElementById('dSpec').textContent = p.spec || '';
+
+      if (p.images && p.images.length) {
+        list = p.images;
+        gallery.hidden = false;
+        index = 0;
+        draw(0, true);
+      } else {
+        list = [];
+        gallery.hidden = true;
+        gImg.removeAttribute('src');
+      }
+
+      detail.classList.add('open');
+      document.body.classList.add('locked');
+      detail.scrollTop = 0;
+    }
+
+    function closeDetail(updateHash) {
+      detail.classList.remove('open');
+      document.body.classList.remove('locked');
+      currentSlug = null;
+      if (updateHash !== false && location.hash) {
+        history.pushState(null, '', location.pathname + location.search);
+      }
+    }
+
+    function route() {
+      const slug = (location.hash || '').replace(/^#\/?/, '');
+      if (slug && PROJECTS[slug]) openDetail(slug);
+      else if (detail.classList.contains('open')) closeDetail(false);
+    }
+
+    document.querySelectorAll('.work[data-slug]').forEach(el => {
+      el.addEventListener('click', () => {
+        const slug = el.dataset.slug;
+        if (location.hash.replace(/^#\/?/, '') === slug) openDetail(slug);
+        else location.hash = slug;
       });
     });
-    document.getElementById('backBtn').addEventListener('click', () => detail.classList.remove('open'));
+    document.getElementById('backBtn').addEventListener('click', () => closeDetail(true));
+    window.addEventListener('hashchange', route);
+    window.addEventListener('popstate', route);
+    route();
+
+    /* ---------- single-frame horizontal viewer ---------- */
+    function preload(i) {
+      if (i < 0 || i >= list.length) return;
+      const im = new Image();
+      im.src = list[i];
+    }
+
+    function updateControls() {
+      gCount.textContent = (index + 1) + ' / ' + list.length;
+      gPrev.disabled = index === 0;
+      gNext.disabled = index === list.length - 1;
+    }
+
+    // draw frame i; `from` is the flip direction the new photo enters from
+    function draw(i, instant, from) {
+      index = Math.max(0, Math.min(list.length - 1, i));
+      const w = frame.clientWidth || 600;
+
+      gImg.style.transition = 'none';
+      if (from) {
+        gImg.style.transform = 'translateX(' + (from > 0 ? w : -w) + 'px)';
+        gImg.style.opacity = '0';
+      } else {
+        gImg.style.transform = 'translateX(0)';
+        gImg.style.opacity = '1';
+      }
+
+      gImg.alt = 'image ' + (index + 1);
+      gImg.src = list[index];
+      updateControls();
+      preload(index + 1);
+      preload(index - 1);
+
+      if (instant) return;
+
+      const settle = () => requestAnimationFrame(() => {
+        gImg.style.transition = 'transform 0.24s cubic-bezier(.22,.61,.36,1), opacity 0.24s ease';
+        gImg.style.transform = 'translateX(0)';
+        gImg.style.opacity = '1';
+      });
+      if (gImg.complete && gImg.naturalWidth) settle();
+      else gImg.onload = settle;
+    }
+
+    function flip(step) {
+      const target = index + step;
+      if (target < 0 || target >= list.length) {
+        // rubber-band back to rest
+        gImg.style.transition = 'transform 0.22s ease, opacity 0.22s ease';
+        gImg.style.transform = 'translateX(0)';
+        gImg.style.opacity = '1';
+        return;
+      }
+      const w = frame.clientWidth || 600;
+      gImg.style.transition = 'transform 0.18s ease-in, opacity 0.18s ease-in';
+      gImg.style.transform = 'translateX(' + (step > 0 ? -w : w) + 'px)';
+      gImg.style.opacity = '0';
+      setTimeout(() => draw(target, false, step), 170);
+    }
+
+    gPrev.addEventListener('click', e => { e.stopPropagation(); flip(-1); });
+    gNext.addEventListener('click', e => { e.stopPropagation(); flip(1); });
+
+    /* drag / swipe */
+    let dragStart = null, dragX = 0, dragging = false;
+
+    frame.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      dragStart = e.clientX;
+      dragX = 0;
+      dragging = true;
+      frame.classList.add('dragging');
+      gImg.style.transition = 'none';
+      try { frame.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    frame.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      dragX = e.clientX - dragStart;
+      // resist at the ends
+      if ((index === 0 && dragX > 0) || (index === list.length - 1 && dragX < 0)) dragX *= 0.35;
+      gImg.style.transform = 'translateX(' + dragX + 'px)';
+      gImg.style.opacity = String(Math.max(0.35, 1 - Math.abs(dragX) / (frame.clientWidth || 600)));
+    });
+
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      frame.classList.remove('dragging');
+      const dx = dragX;
+      dragX = 0;
+      if (dx <= -60) flip(1);
+      else if (dx >= 60) flip(-1);
+      else {
+        gImg.style.transition = 'transform 0.22s ease, opacity 0.22s ease';
+        gImg.style.transform = 'translateX(0)';
+        gImg.style.opacity = '1';
+      }
+    }
+    frame.addEventListener('pointerup', endDrag);
+    frame.addEventListener('pointercancel', endDrag);
+
+    /* horizontal trackpad / shift-wheel */
+    let wheelLock = 0;
+    frame.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical = page scroll
+      e.preventDefault();
+      const now = Date.now();
+      if (now - wheelLock < 350 || Math.abs(e.deltaX) < 6) return;
+      wheelLock = now;
+      flip(e.deltaX > 0 ? 1 : -1);
+    }, { passive: false });
+
+    /* keyboard */
+    document.addEventListener('keydown', e => {
+      if (!detail.classList.contains('open')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); flip(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); flip(-1); }
+      else if (e.key === 'Escape') closeDetail(true);
+    });
   </script>
 </body>
 </html>
