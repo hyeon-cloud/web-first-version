@@ -481,27 +481,20 @@ body.detail-open main { display: none; }
   .lightbox img { box-shadow: 0 22px 70px rgba(0, 0, 0, 0.5); }
 }
 
-/* A window wider than a 1440px laptop keeps the laptop's own proportions.
-   Above 1440px the project view is laid out on a 1440px stage centred in the
-   window, instead of letting the picture frame and the drawing column grow
-   with the monitor: at 1440px the drawing column is a quarter of the page
-   (360px), and `25vw` on a 1920px window would widen it to 480px even when
-   the layout itself was held at 1440px. Nothing at 1440px or below changes,
-   so the laptop and the phone keep exactly the page they had; the works list
-   is a fixed 560px column already and does not move. */
-@media (min-width: 1441px) {
-  .detail-layout {
-    max-width: 1440px;
-    margin: 0 auto;
-    /* a quarter of the stage, not of the window */
-    grid-template-columns: clamp(300px, 20.2%, 400px) minmax(0, 1fr) min(480px, 25%);
-  }
-  /* the drawing column fills its 360px track, as it did on the laptop */
-  .detail-drawings { width: 100%; }
-  /* the masthead travels with the stage: its left edge is the stage's own
-     left edge plus the page's 22px, so `kwon seokhyeon` stays on the same
-     line as the project title beneath it (50% - 698px = stage left + 22px) */
-  .topbar { left: max(22px, calc(50% - 698px)); }
+/* A large monitor (1600px and up) is not a stretched laptop: the page uses
+   the room it is given instead of holding the laptop's sizes. Two things
+   grow. The works feed and the text pages widen from 560px to 720px, so the
+   single column reads at a comfortable measure on a 1920px or 2560px screen
+   rather than as a thin strip down the middle. The project view's picture
+   frame lifts its 615px height cap to 820px (still bounded by 70vh), so the
+   frame and the drawing column beside it keep their proportions against the
+   wider window: ~756px tall on 1920x1080 and ~661px on 1920x945, where the
+   old 615px would have left the frame short and squat beside the growing
+   drawing column. Everything up to 1599px - the 1440px laptop and the 390px
+   phone - keeps exactly the sizes it had. */
+@media (min-width: 1600px) {
+  .feed, .text-page { max-width: 720px; }
+  .detail { --frame-h: min(820px, 70vh); }
 }
 
 @media (max-width: 1180px) {
