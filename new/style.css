@@ -231,20 +231,23 @@ em, i { font-style: normal; }
   color: var(--ink);
 }
 
-/* Studio & Notes views */
+/* The about page: a CV read as one quiet column, starting on the masthead's
+   own left line instead of in the middle of the window. Every entry keeps its
+   title on the left and its dates on the right, so the two rims of the column
+   carry the rhythm and the eye can run down the dates alone. */
 .text-page {
-  max-width: 560px;
-  margin: 109px auto 0; /* same start line as the works feed and the detail view */
+  max-width: 680px;
+  /* against the page's own 22px margin: the left edge stands on the same x
+     as `kwon seokhyeon` in the masthead (a big monitor pulls it onto the
+     88px line instead, see the 1600px block at the end) */
+  margin: 109px 0 0; /* same start line as the works feed and the detail view */
   display: none;
+  /* the CV reads in the masthead's own type, not in the feed's Inter */
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 .text-page.active { display: block; }
 .feed-wrap.hidden { display: none; }
 
-.text-block {
-  padding: 24px 0;
-  border-top: 1px solid var(--hair);
-}
-.text-block:first-child { border-top: none; padding-top: 0; }
 .text-label {
   font-size: 11px;
   letter-spacing: 0.08em;
@@ -252,12 +255,41 @@ em, i { font-style: normal; }
   color: var(--muted);
   margin-bottom: 10px;
 }
-.text-body {
+
+/* one section of the CV: a label, then its entries. The sections keep a
+   generous 52px apart so the page still breathes on a monitor */
+.cv-section + .cv-section { margin-top: 52px; }
+.cv-section .text-label { margin-bottom: 18px; }
+/* an entry is one grid row: what he did on the left, when on the right. The
+   left column may shrink and wrap, so a long title never pushes the dates
+   off the column or into them; the dates are one unbroken line */
+.cv-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 40px;
+  align-items: baseline;
+}
+.cv-entry + .cv-entry { margin-top: 18px; }
+.cv-line {
   font-size: 14px;
   color: var(--ink);
   line-height: 1.7;
 }
-.text-body p + p { margin-top: 8px; }
+/* the extra projects of one internship hang slightly in, so they read as
+   part of the line above rather than as a job of their own */
+.cv-sub { padding-left: 28px; }
+.cv-date {
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.7;
+  white-space: nowrap;
+  text-align: right;
+}
+/* the second skill line sits a paragraph under the first */
+.cv-soft { margin-top: 8px; }
+/* a phone number, an address and an instagram handle are plain text on this
+   page: no underline, no blue, no change on hover */
+.cv-link { color: inherit; text-decoration: none; }
 
 /* Detail View: left title + info, centred fixed viewer, under the header.
    It covers the whole window (not from the header's rounded height), so no
@@ -272,6 +304,9 @@ em, i { font-style: normal; }
   z-index: 40;
   overflow-y: auto;
   display: none;
+  /* the project view reads in the masthead's own type, not in the feed's
+     Inter; its sizes and weights stay exactly as they were */
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   /* no side padding: the columns run edge to edge, so the info block can sit
      with the same air on its left as it has to the frame on its right */
   padding: calc(var(--header-h, 0px) + 34px) 0 calc(48px + env(safe-area-inset-bottom));
@@ -513,9 +548,9 @@ body.detail-open main { display: none; }
 
 /* A large monitor (1600px and up) is not a stretched laptop: the page uses
    the room it is given instead of holding the laptop's sizes. Two things
-   grow. The works feed and the text pages widen from 560px to 720px, so the
-   single column reads at a comfortable measure on a 1920px or 2560px screen
-   rather than as a thin strip down the middle. The project view's picture
+   grow. The works feed widens from 560px to 720px and the CV from 680px to
+   740px, so a single column reads at a comfortable measure on a 1920px or
+   2560px screen rather than as a thin strip down the middle. The project view's picture
    frame lifts its 615px height cap to 820px (still bounded by 70vh), so the
    frame and the drawing column beside it keep their proportions against the
    wider window: ~756px tall on 1920x1080 and ~661px on 1920x945, where the
@@ -523,7 +558,16 @@ body.detail-open main { display: none; }
    drawing column. Everything up to 1599px - the 1440px laptop and the 390px
    phone - keeps exactly the sizes it had. */
 @media (min-width: 1600px) {
-  .feed, .text-page { max-width: 720px; }
+  .feed { max-width: 720px; }
+  /* the CV is wider than the feed's 560px on every window (its dates need the
+     room), and a big monitor gives it a little more again */
+  .text-page {
+    max-width: 740px;
+    /* the title lines and the dates land on the same 88px line the masthead
+       and the project view keep: the page's own text starts at 22px inside
+       the window's scrollbar gutter, so the rest of the 66px is added here */
+    margin-left: calc(66px - var(--icb-inset, 0px));
+  }
   .detail { --frame-h: min(820px, 70vh); }
   /* A big monitor also gets a real printed margin: 88px of air at the left
      and at the right of the window, the same on every page. The margin is
@@ -597,4 +641,20 @@ body.detail-open main { display: none; }
      instead of the desktop's 14px, and the project titles read smaller than
      the desktop's 13px */
   .work-cap { margin-top: 10px; font-size: 10px; }
+  /* a narrower column brings the dates a little closer to their entries */
+  .cv-entry { column-gap: 24px; }
+}
+
+/* A phone's column is too narrow to hold a title and a date side by side
+   without squeezing one of them: the date drops under its entry, read on the
+   left in the quiet grey, and the title keeps the full width. */
+@media (max-width: 600px) {
+  .cv-entry {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+  .cv-date { font-size: 12px; color: var(--muted); text-align: left; }
+  .cv-entry + .cv-entry { margin-top: 22px; }
+  .cv-section + .cv-section { margin-top: 40px; }
+  .cv-section .text-label { margin-bottom: 14px; }
 }
