@@ -248,14 +248,15 @@ em, i { font-style: normal; }
 .text-page.active { display: block; }
 .feed-wrap.hidden { display: none; }
 
-/* a section's name (EDUCATION, CONTACT): the CV's own ink, set in the same
+/* a section's name (Education, Contact): the CV's own ink, set in the same
    size and weight as the name and birth date at the top of the page, so the
-   page leads with one type and every section answers it */
+   page leads with one type and every section answers it. Written in Title
+   Case as it is in the HTML: no uppercase transform, and only a hair of
+   tracking so the capitals don't sit tight against the lowercase */
 .text-label {
   font-size: 16px;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
   color: var(--ink);
   margin-bottom: 10px;
 }
