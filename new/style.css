@@ -447,6 +447,33 @@ body.detail-open main { display: none; }
   background: #fff;
   cursor: zoom-in;
 }
+/* On a desktop pointer a drawing trades the system cursor for a thin `+`,
+   drawn like the photo frame's arrows (app.js paints it and colours it from
+   the sheet's own pixels). Here only the system pointer is taken away. */
+@media (hover: hover) and (pointer: fine) {
+  .detail-drawings .sheet { cursor: none; }
+}
+
+/* The `+` that follows the pointer over a drawing: a fixed mark centred on
+   the pointer, above the page and below the masthead, in the thin white
+   stroke of the frame's arrows. app.js moves it and flips its colour to
+   near-black over a light sheet; it is out of the way - and out of the
+   click - whenever it is not shown. */
+.plus-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  color: #ffffff;
+  pointer-events: none;
+  z-index: 1500;
+  display: none;
+  will-change: transform;
+}
+.plus-cursor.on { display: block; }
+.plus-cursor svg { display: block; width: 24px; height: 24px; }
 .detail-drawings .sheet + .sheet { margin-top: 18px; }
 
 /* A drawing lifted out of its column: centred on the window over a softened
@@ -495,6 +522,28 @@ body.detail-open main { display: none; }
 @media (min-width: 1600px) {
   .feed, .text-page { max-width: 720px; }
   .detail { --frame-h: min(820px, 70vh); }
+  /* A big monitor also gets a real printed margin: 88px of air at the left
+     and at the right of the window, the same on every page. The margin is
+     written as 88px minus the window's reserved scrollbar gutter
+     (--icb-inset, measured by app.js), because the fixed masthead and the
+     full-window project view are placed against the window itself, inside
+     that gutter, while the page's own text starts after it. Subtracting it
+     puts the masthead's name, the project view's title and the drawing
+     column's right edge all on that one 88px line. */
+  .topbar { left: calc(88px - var(--icb-inset, 0px)); }
+  .detail-layout {
+    padding-left: calc(88px - var(--icb-inset, 0px));
+    padding-right: calc(88px - var(--icb-inset, 0px));
+  }
+  /* the title reads from its column's own left edge, so the text itself is
+     what touches the 88px line, and the drawing column closes the mirror of
+     it on the right (its 3px scrollbar sits on that line) */
+  .detail-side {
+    width: 100%;
+    justify-self: start;
+    padding-left: 0;
+  }
+  .detail-drawings { padding-right: 0; }
 }
 
 @media (max-width: 1180px) {

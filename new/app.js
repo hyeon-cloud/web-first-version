@@ -26,8 +26,9 @@ function buildProjects(data) {
       title: p.title || '',
       meta: p.meta || [],
       images: count ? photoList(p.photoDir || 'images/' + slug + '/', count) : [],
-      /* the sheets read top to bottom as the building is entered: the B1F
-         plan first, then the 1F plan, then the isometric diagram */
+      /* the sheets in the order the file names carry: the Rimowa set runs
+         from its intro page through the space program, the mass, the two
+         plans and the working model to the exploded rooms */
       drawings: p.drawings || []
     };
   });
@@ -135,6 +136,20 @@ syncHeaderHeight();
 window.addEventListener('resize', syncHeaderHeight);
 window.addEventListener('orientationchange', syncHeaderHeight);
 
+/* The window's reserved scrollbar gutter, as a length the CSS can subtract.
+   The page reserves it on both edges (scrollbar-gutter in style.css), so the
+   page's own text starts that far inside the window, while the fixed masthead
+   and the full-window project view are pinned to the window itself. A big
+   monitor's 88px margin has to be measured from the window edge, so
+   style.css subtracts this value wherever a fixed box has to land on the
+   same line as the page's text. */
+function syncIcbInset() {
+  const inset = document.body.getBoundingClientRect().left;
+  document.documentElement.style.setProperty('--icb-inset', Math.round(inset) + 'px');
+}
+syncIcbInset();
+window.addEventListener('resize', syncIcbInset);
+
 /* ---------- detail view + hash route ---------- */
 const detail = document.getElementById('detail');
 const gallery = document.getElementById('gallery');
@@ -196,6 +211,7 @@ const dDrawings = document.getElementById('dDrawings');
 
 function renderDrawings(p) {
   const sheets = (p && p.drawings) || [];
+  hidePlus();
   dDrawings.textContent = '';
   dDrawings.scrollTop = 0;
   dList = sheets.slice();
@@ -217,6 +233,7 @@ function renderDrawings(p) {
 
 function closeDetail(updateHash) {
   closeLightbox();
+  hidePlus();
   detail.classList.remove('open');
   document.body.classList.remove('locked');
   document.body.classList.remove('detail-open');
@@ -485,6 +502,7 @@ let dIndex = 0;
 
 function showDrawing(i) {
   if (!dList.length) return;
+  hidePlus();
   dIndex = Math.max(0, Math.min(dList.length - 1, i));
   lbImg.src = dList[dIndex];
   const p = PROJECTS[currentSlug];
@@ -499,6 +517,128 @@ function closeLightbox() {
   lightbox.setAttribute('aria-hidden', 'true');
   lbImg.removeAttribute('src');
 }
+
+/* ---------- the `+` that follows the pointer over a drawing ---------- */
+/* The drawing column trades the system pointer for a thin `+`, the same
+   one-stroke mark the photo frame's arrows are. A sheet is either white paper
+   or a dark photograph of a model, so the mark has to read on both: the pixel
+   under the pointer is sampled from a small cached canvas copy of the sheet
+   and the mark goes near-black on anything light (perceived luminance above
+   0.5) and white on anything dark. */
+const plusEl = document.getElementById('plusCursor');
+const sheetPixels = new Map();      // sheet src -> its small canvas, newest kept
+const PIXEL_CACHE = 8;
+const PIXEL_MAX = 900;              // the sampling copy's long side, in pixels
+let plusOn = false;
+let plusRaf = 0;
+let plusX = 0;
+let plusY = 0;
+let plusSheet = null;
+
+// a small canvas copy of one sheet, made once and re-used while it is in reach
+function sheetCanvas(img) {
+  const key = img.currentSrc || img.src;
+  const held = sheetPixels.get(key);
+  if (held) {
+    sheetPixels.delete(key);      // refresh its place in the small cache
+    sheetPixels.set(key, held);
+    return held;
+  }
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  if (!w || !h) return null;      // not decoded yet
+  const scale = Math.min(1, PIXEL_MAX / Math.max(w, h));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(w * scale));
+  canvas.height = Math.max(1, Math.round(h * scale));
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  // the sheets are JPEGs, but a PNG may carry transparency: paper first
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  try { ctx.drawImage(img, 0, 0, canvas.width, canvas.height); }
+  catch (err) { return null; }
+  const entry = { canvas, ctx };
+  sheetPixels.set(key, entry);
+  while (sheetPixels.size > PIXEL_CACHE) sheetPixels.delete(sheetPixels.keys().next().value);
+  return entry;
+}
+
+// the RGB right under the pointer, following how the sheet sits in its box
+function pixelUnder(img, clientX, clientY) {
+  const entry = sheetCanvas(img);
+  if (!entry) return null;
+  const rect = img.getBoundingClientRect();
+  const nw = img.naturalWidth;
+  const nh = img.naturalHeight;
+  if (!nw || !nh || !rect.width || !rect.height) return null;
+  let boxW = rect.width;
+  let boxH = rect.height;
+  let offX = 0;
+  let offY = 0;
+  const fit = getComputedStyle(img).objectFit || 'fill';
+  if (fit === 'contain' || fit === 'scale-down') {
+    const s = Math.min(rect.width / nw, rect.height / nh);
+    boxW = nw * s;
+    boxH = nh * s;
+    offX = (rect.width - boxW) / 2;
+    offY = (rect.height - boxH) / 2;
+  } else if (fit === 'cover') {
+    const s = Math.max(rect.width / nw, rect.height / nh);
+    boxW = nw * s;
+    boxH = nh * s;
+    offX = (rect.width - boxW) / 2;
+    offY = (rect.height - boxH) / 2;
+  }
+  const u = (clientX - rect.left - offX) / boxW;
+  const v = (clientY - rect.top - offY) / boxH;
+  if (u < 0 || u > 1 || v < 0 || v > 1) return null;
+  const px = Math.min(entry.canvas.width - 1, Math.max(0, Math.floor(u * entry.canvas.width)));
+  const py = Math.min(entry.canvas.height - 1, Math.max(0, Math.floor(v * entry.canvas.height)));
+  try { return entry.ctx.getImageData(px, py, 1, 1).data; }
+  catch (err) { return null; }
+}
+
+// near-black on light paper, white on a dark image; black until it can read
+function plusColour(img, clientX, clientY) {
+  const d = pixelUnder(img, clientX, clientY);
+  if (!d) return 'rgba(0, 0, 0, 0.9)';
+  const L = (0.299 * d[0] + 0.587 * d[1] + 0.114 * d[2]) / 255;
+  return L > 0.5 ? 'rgba(0, 0, 0, 0.9)' : '#ffffff';
+}
+
+function placePlus() {
+  plusEl.style.transform = 'translate3d(' + plusX + 'px,' + plusY + 'px,0)';
+  if (plusSheet) plusEl.style.color = plusColour(plusSheet, plusX, plusY);
+  if (!plusOn) { plusOn = true; plusEl.classList.add('on'); }
+}
+
+/* out of the way the moment the pointer leaves a sheet, the column scrolls
+   under it, the window loses the pointer, a sheet is enlarged, or the project
+   closes */
+function hidePlus() {
+  if (plusRaf) { cancelAnimationFrame(plusRaf); plusRaf = 0; }
+  plusSheet = null;
+  plusOn = false;
+  plusEl.classList.remove('on');
+}
+
+dDrawings.addEventListener('pointermove', e => {
+  if (!finePointer.matches) return;
+  const img = e.target.closest('img.sheet');
+  if (!img) { hidePlus(); return; }
+  plusSheet = img;
+  plusX = e.clientX;
+  plusY = e.clientY;
+  if (plusRaf) return;
+  plusRaf = requestAnimationFrame(() => {
+    plusRaf = 0;
+    if (plusSheet) placePlus();
+  });
+});
+dDrawings.addEventListener('pointerleave', hidePlus);
+dDrawings.addEventListener('scroll', hidePlus, { passive: true });
+window.addEventListener('blur', hidePlus);
 
 dDrawings.addEventListener('click', e => {
   const sheet = e.target.closest('img.sheet');

@@ -17,9 +17,15 @@
       "photoDir": "images/rimowa/",
       "photoCount": 27,
       "drawings": [
-        "images/rimowa/drawing/b1f.jpg",
-        "images/rimowa/drawing/1f.jpg",
-        "images/rimowa/drawing/iso.jpg"
+        "images/rimowa/drawing/1 intro_1.jpg",
+        "images/rimowa/drawing/1 intro_2.jpg",
+        "images/rimowa/drawing/2.jpg",
+        "images/rimowa/drawing/2_space diagram.jpg",
+        "images/rimowa/drawing/3_mass.jpg",
+        "images/rimowa/drawing/4_1F 평면도.jpg",
+        "images/rimowa/drawing/4_B1F 평면도.jpg",
+        "images/rimowa/drawing/5_working.jpg",
+        "images/rimowa/drawing/6_iso.jpg"
       ]
     },
     "dameun": {
