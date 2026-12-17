@@ -461,7 +461,10 @@ body.detail-open main { display: none; }
    click - whenever it is not shown. */
 .plus-cursor {
   position: fixed;
-  left: 0;
+  /* the window's reserved scrollbar gutter pushes a fixed box right of the
+     window edge, so it is taken back here: the mark sits on the pointer
+     itself, not 15px beside it */
+  left: calc(0px - var(--icb-inset, 0px));
   top: 0;
   width: 24px;
   height: 24px;
