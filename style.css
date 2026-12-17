@@ -328,9 +328,9 @@ em, i { font-style: normal; }
 .cv-lang {
   position: absolute;
   right: 0;
-  /* a few pixels past the last contact line, so it sits level with the gap
-     and stays clear of the EDUCATION label below */
-  bottom: -15px;
+  /* a few pixels past the last contact line, so the switch sits in the band
+     the signature keeps above EDUCATION, on the height the sketch marks */
+  bottom: -7px;
   display: flex;
   align-items: baseline;
   font-size: 12px;
