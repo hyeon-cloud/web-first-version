@@ -1,4 +1,4 @@
-/* kwon seokhyeon — portfolio
+/* seokhyeon kwon — portfolio
    The whole look of the site: the masthead, the works feed, the project view
    with its fixed picture frame and drawing column, and the lightbox. */
 
@@ -46,7 +46,7 @@ body.locked { overflow: hidden; }
 /* The masthead: pinned to the top-left corner, so it never travels with the
  works list. It sits on the topmost layer of the page (above the project
  view and above the drawing lightbox), so the name stays sharp and clickable
- over everything. Only `kwon seokhyeon` shows until it is pressed; `works`
+ over everything. Only `seokhyeon kwon` shows until it is pressed; `works`
  and `about` then unfold underneath it. */
 header {
   position: relative;
@@ -238,7 +238,7 @@ em, i { font-style: normal; }
 .text-page {
   max-width: 680px;
   /* against the page's own 22px margin: the left edge stands on the same x
-     as `kwon seokhyeon` in the masthead (a big monitor pulls it onto the
+     as `seokhyeon kwon` in the masthead (a big monitor pulls it onto the
      88px line instead, see the 1600px block at the end) */
   margin: 109px 0 0; /* same start line as the works feed and the detail view */
   display: none;
