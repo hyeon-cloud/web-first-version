@@ -248,11 +248,15 @@ em, i { font-style: normal; }
 .text-page.active { display: block; }
 .feed-wrap.hidden { display: none; }
 
+/* a section's name (EDUCATION, CONTACT): the CV's own ink and weight, lifted
+   only by its size - 15.5px against the body's 14px - so it leads the block
+   without turning into a heading of another colour or another weight */
 .text-label {
-  font-size: 11px;
+  font-size: 15.5px;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--ink);
   margin-bottom: 10px;
 }
 
@@ -290,6 +294,23 @@ em, i { font-style: normal; }
 /* a phone number, an address and an instagram handle are plain text on this
    page: no underline, no blue, no change on hover */
 .cv-link { color: inherit; text-decoration: none; }
+/* the page closes with his signature: the name, then the birth date, in the
+   CV's own ink but a little larger (16px / 15.5px against the body's 14px)
+   and a little heavier (500), set apart from CONTACT by a wide breath */
+.cv-sign { margin-top: 64px; }
+.cv-sign-name {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.cv-sign-birth {
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.45;
+  margin-top: 2px;
+}
 
 /* Detail View: left title + info, centred fixed viewer, under the header.
    It covers the whole window (not from the header's rounded height), so no
@@ -641,6 +662,10 @@ body.detail-open main { display: none; }
      instead of the desktop's 14px, and the project titles read smaller than
      the desktop's 13px */
   .work-cap { margin-top: 10px; font-size: 10px; }
+  /* on a phone the two arrows over the photo read from its left edge instead
+     of its right: the eye starts on the left, and the margin mirrors the
+     desktop's -6px, so `<` touches the same x the picture's left edge does */
+  .gnav { justify-content: flex-start; margin: 0 0 1px -6px; }
   /* a narrower column brings the dates a little closer to their entries */
   .cv-entry { column-gap: 24px; }
 }
@@ -657,4 +682,5 @@ body.detail-open main { display: none; }
   .cv-entry + .cv-entry { margin-top: 22px; }
   .cv-section + .cv-section { margin-top: 40px; }
   .cv-section .text-label { margin-bottom: 14px; }
+  .cv-sign { margin-top: 46px; }
 }
