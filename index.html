@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>kwon seokhyeon — works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=20261217f" />
+  <script src="app.js?v=20261217f" defer></script>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <button class="site-name" id="siteName" aria-expanded="false" aria-controls="navMenu">kwon seokhyeon</button>
+      <nav class="nav" id="navMenu">
+        <div class="nav-inner">
+          <button class="nav-btn active" data-page="works">works</button>
+          <button class="nav-btn" data-page="about">about</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="feed-wrap" id="page-works">
+      <article class="feed" id="worksFeed"></article>
+    </div>
+
+    <section class="text-page" id="page-about">
+      <div class="cv-section">
+        <div class="text-label">Education</div>
+        <div class="cv-entry">
+          <div class="cv-body">
+            <div class="cv-line">Dept of Spatial Design, College of Design, Kookmin University</div>
+          </div>
+          <div class="cv-date">2022.03 - 2027.02</div>
+        </div>
+      </div>
+
+      <div class="cv-section">
+        <div class="text-label">Employment</div>
+        <div class="cv-entry">
+          <div class="cv-body">
+            <div class="cv-line">Unmet People (Society) Intern - Hanhwa ANTO Facade &amp; Infinity pool Design</div>
+          </div>
+          <div class="cv-date">2024.07 - 2024.09</div>
+        </div>
+        <div class="cv-entry">
+          <div class="cv-body">
+            <div class="cv-line">Studio Wabisabi Intern - Lememe Flagship Store in Seong-su</div>
+            <div class="cv-line cv-sub">Scarpa Pop up Design at Kasina Dosan</div>
+            <div class="cv-line cv-sub">Moonsun Flagship Store in Seong-su</div>
+          </div>
+          <div class="cv-date">2025.07 - 2026.01</div>
+        </div>
+        <div class="cv-entry">
+          <div class="cv-body">
+            <div class="cv-line">Graduation Exhibition Organizing Committee - Space Team Lead</div>
+          </div>
+          <div class="cv-date">2026.03 - 2026.11</div>
+        </div>
+      </div>
+
+      <div class="cv-section">
+        <div class="text-label">Exhibition</div>
+        <div class="cv-entry">
+          <div class="cv-body">
+            <div class="cv-line">&lt;MetaDEx : Metaverse, Design &amp; Experiment&gt; - as a furniture team</div>
+            <div class="cv-line">Kookmin University College of Design 17th Design Exhibition</div>
+          </div>
+          <div class="cv-date">2022.11. 10 - 11. 19</div>
+        </div>
+        <div class="cv-entry">
+          <div class="cv-body">
+            <div class="cv-line">&lt;Octarine : Cresc&gt; - as a team member</div>
+            <div class="cv-line">Design College Combined Exhibition</div>
+          </div>
+          <div class="cv-date">2023.02. 01 - 02. 13</div>
+        </div>
+        <div class="cv-entry">
+          <div class="cv-body">
+            <div class="cv-line">&lt;Elements : First Film Exhibition&gt; - as a main photographer</div>
+            <div class="cv-line">Photo Exhibition</div>
+          </div>
+          <div class="cv-date">2023.04. 04 - 04. 06</div>
+        </div>
+        <div class="cv-entry">
+          <div class="cv-body">
+            <div class="cv-line">&lt;0,0,0 ORIGIN&gt; - as an exhibitor</div>
+            <div class="cv-line">26th Graduation Exhibition of the Department of Spatial Design, Kookmin University</div>
+          </div>
+          <div class="cv-date">2026.11. 03 - 11. 09</div>
+        </div>
+      </div>
+
+      <div class="cv-section">
+        <div class="text-label">Skills</div>
+        <div class="cv-line">Sketch Up / Auto Cad / Enscape / D5 / Photoshop / Illustrator / Indesign / Figma</div>
+        <div class="cv-line cv-soft">Driver's License Type 1</div>
+      </div>
+
+      <div class="cv-section">
+        <div class="text-label">Contact</div>
+        <div class="cv-line"><a class="cv-link" href="tel:01024179127">010 2417 9127</a></div>
+        <div class="cv-line"><a class="cv-link" href="mailto:0305eagles@gmail.com">0305eagles@gmail.com</a></div>
+        <div class="cv-line"><a class="cv-link" href="https://www.instagram.com/khyeondl/" target="_blank" rel="noopener noreferrer">@khyeondl</a></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="detail" id="detail">
+    <div class="detail-layout">
+      <aside class="detail-side">
+        <h1 class="detail-title" id="dTitle"></h1>
+        <div class="detail-meta" id="dMeta"></div>
+      </aside>
+      <div class="detail-main" id="dMain">
+        <div class="gallery" id="gallery" hidden>
+          <div class="gallery-inner" id="gInner">
+            <div class="gnav">
+              <button class="gbtn prev" id="gPrev" aria-label="previous image">&lt;</button>
+              <button class="gbtn next" id="gNext" aria-label="next image">&gt;</button>
+            </div>
+            <div class="gallery-frame" id="gFrame">
+              <img id="gImgA" alt="" />
+              <img id="gImgB" alt="" />
+              <div class="gzone prev" id="gZonePrev" aria-hidden="true"></div>
+              <div class="gzone next" id="gZoneNext" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="detail-drawings" id="dDrawings" aria-label="drawings"></aside>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="drawing, enlarged" aria-hidden="true">
+    <img id="lbImg" alt="" />
+  </div>
+
+  <div class="plus-cursor" id="plusCursor" aria-hidden="true">
+    <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M12 3.6V20.4M3.6 12H20.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+  </div>
+</body>
+</html>
