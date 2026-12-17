@@ -248,12 +248,12 @@ em, i { font-style: normal; }
 .text-page.active { display: block; }
 .feed-wrap.hidden { display: none; }
 
-/* a section's name (EDUCATION, CONTACT): the CV's own ink and weight, lifted
-   only by its size - 15.5px against the body's 14px - so it leads the block
-   without turning into a heading of another colour or another weight */
+/* a section's name (EDUCATION, CONTACT): the CV's own ink, set in the same
+   size and weight as the name and birth date at the top of the page, so the
+   page leads with one type and every section answers it */
 .text-label {
-  font-size: 15.5px;
-  font-weight: 400;
+  font-size: 16px;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink);
@@ -279,9 +279,8 @@ em, i { font-style: normal; }
   color: var(--ink);
   line-height: 1.7;
 }
-/* the extra projects of one internship hang slightly in, so they read as
-   part of the line above rather than as a job of their own */
-.cv-sub { padding-left: 28px; }
+/* an internship's projects each take their own line under it, at the same
+   left edge, the project marked with a dash */
 .cv-date {
   font-size: 13px;
   color: var(--ink);
@@ -294,10 +293,10 @@ em, i { font-style: normal; }
 /* a phone number, an address and an instagram handle are plain text on this
    page: no underline, no blue, no change on hover */
 .cv-link { color: inherit; text-decoration: none; }
-/* the page closes with his signature: the name, then the birth date, in the
-   CV's own ink but a little larger (16px / 15.5px against the body's 14px)
-   and a little heavier (500), set apart from CONTACT by a wide breath */
-.cv-sign { margin-top: 64px; }
+/* the page opens with his signature: the name, then the birth date, in the
+   CV's own ink at 16px / 15.5px and weight 500, the same type the section
+   names below it are set in. A wide breath under it sets EDUCATION apart */
+.cv-sign { margin: 0 0 48px; }
 .cv-sign-name {
   font-size: 16px;
   font-weight: 500;
@@ -682,5 +681,5 @@ body.detail-open main { display: none; }
   .cv-entry + .cv-entry { margin-top: 22px; }
   .cv-section + .cv-section { margin-top: 40px; }
   .cv-section .text-label { margin-bottom: 14px; }
-  .cv-sign { margin-top: 46px; }
+  .cv-sign { margin-bottom: 36px; }
 }
