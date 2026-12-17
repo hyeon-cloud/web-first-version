@@ -32,7 +32,32 @@
         "2026. 11."
       ],
       "photoDir": "images/dameun/",
-      "photoCount": 39
+      "photoCount": 39,
+      "drawings": [
+        "images/dameun/drawing/01.jpg",
+        "images/dameun/drawing/02.jpg",
+        "images/dameun/drawing/03.jpg",
+        "images/dameun/drawing/04.jpg",
+        "images/dameun/drawing/05.jpg",
+        "images/dameun/drawing/06.jpg",
+        "images/dameun/drawing/07.jpg",
+        "images/dameun/drawing/08.jpg",
+        "images/dameun/drawing/09.jpg",
+        "images/dameun/drawing/10.jpg",
+        "images/dameun/drawing/11.jpg",
+        "images/dameun/drawing/12.jpg",
+        "images/dameun/drawing/13.jpg",
+        "images/dameun/drawing/14.jpg",
+        "images/dameun/drawing/15.jpg",
+        "images/dameun/drawing/16.jpg",
+        "images/dameun/drawing/17.jpg",
+        "images/dameun/drawing/18.jpg",
+        "images/dameun/drawing/19.jpg",
+        "images/dameun/drawing/20.jpg",
+        "images/dameun/drawing/21.jpg",
+        "images/dameun/drawing/22.jpg",
+        "images/dameun/drawing/23.jpg"
+      ]
     },
     "moving-stacks": {
       "code": "• 2025 • furniture",
