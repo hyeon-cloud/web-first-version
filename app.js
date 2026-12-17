@@ -1,8 +1,9 @@
 /* kwon seokhyeon — portfolio
    Everything the page does: the works feed and the index of projects whose
    images are not in yet (both built from projects.json), the folded
-   works / about menu under the name, the project view with its two-layer
-   slide viewer, the drawing column and its lightbox, and the hash route. */
+   works / about menu under the name, the CV's English / Korean switch, the
+   project view with its two-layer slide viewer, the drawing column and its
+   lightbox, and the hash route. */
 
 /* ---------- projects ---------- */
 /* projects.json holds what a project is: its code, title, info lines, how many
@@ -125,7 +126,35 @@ function setPage(p) {
   navBtns.forEach(b => b.classList.toggle('active', b.dataset.page === p));
   worksPage.classList.toggle('hidden', p !== 'works');
   aboutPage.classList.toggle('active', p === 'about');
+  /* the CV opens in English every time: the switch is for one look at the
+     Korean version, not a setting that follows him around */
+  if (p === 'about') setLang('en');
 }
+
+/* ---------- the CV, in English or in Korean ---------- */
+/* Both versions are written in index.html, the English one first and the
+   Korean one kept hidden. The switch only moves which of the two is in the
+   page and which of its two words is the black one; the signature above
+   them belongs to neither and never changes. */
+const langBtns = document.querySelectorAll('.lang-btn');
+const langBodies = document.querySelectorAll('.cv-lang-body[data-cv]');
+
+function setLang(lang) {
+  langBtns.forEach(btn => {
+    const on = btn.dataset.lang === lang;
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  langBodies.forEach(body => {
+    body.hidden = body.dataset.cv !== lang;
+  });
+}
+
+langBtns.forEach(btn => {
+  btn.addEventListener('click', () => setLang(btn.dataset.lang));
+});
+
+setLang('en');
 
 /* the header stays above the project view, so its height sets where the view starts */
 const siteHeader = document.querySelector('header');
