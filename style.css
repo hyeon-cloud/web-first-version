@@ -297,7 +297,7 @@ em, i { font-style: normal; }
    left edge, the project marked with a dash */
 .cv-date {
   font-size: 13px;
-  color: var(--ink);
+  color: var(--muted);
   line-height: 1.7;
   white-space: nowrap;
   text-align: right;
