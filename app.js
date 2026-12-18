@@ -238,12 +238,21 @@ function openDetail(slug) {
    scroll inside their own fixed-height box, so the page never moves */
 const dDrawings = document.getElementById('dDrawings');
 
+const drawingToggle = document.getElementById('drawingToggle');
+drawingToggle.addEventListener('click', () => {
+  const expanded = drawingToggle.getAttribute('aria-expanded') === 'true';
+  drawingToggle.setAttribute('aria-expanded', String(!expanded));
+});
+
 function renderDrawings(p) {
   const sheets = (p && p.drawings) || [];
   hidePlus();
   dDrawings.textContent = '';
   dDrawings.scrollTop = 0;
   dList = sheets.slice();
+  drawingToggle.hidden = !sheets.length;
+  drawingToggle.textContent = 'drawings (' + sheets.length + ')';
+  drawingToggle.setAttribute('aria-expanded', 'false');
   document.querySelector('.detail-layout').classList.toggle('bare', !sheets.length);
   if (!sheets.length) {
     dDrawings.classList.remove('on');

@@ -693,7 +693,26 @@ body.detail-open main { display: none; }
   }
   .detail-drawings { width: min(330px, 25vw); }
 }
+#drawingToggle { display: none; }
 @media (max-width: 900px) {
+  #drawingToggle:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  #drawingToggle::after { content: '+'; font-size: 18px; }
+  #drawingToggle[aria-expanded="true"]::after { content: '−'; }
+  #drawingToggle[aria-expanded="false"] + .detail-drawings { display: none; }
+  #drawingToggle[aria-expanded="true"] + .detail-drawings { margin-top: -22px; }
+
   /* a phone keeps the masthead at 18px and its own airy leading: the doubled
      desktop size would take most of a narrow window, so the name and the
      labels stay half of it */
