@@ -746,11 +746,14 @@ async function boot() {
     console.error('could not build the page from projects.json:', err);
   } finally {
     document.body.style.opacity = '';
-    /* the landing view was counted by gtag('config'); remember it so the
-       first move to a different view is the first one sent from here */
+    /* gtag('config') counts the landing page as the bare path — it drops the
+       hash — so only a landing that opened a project straight from its
+       address (…/#rimowa) is sent here. A landing on the works list is
+       already counted and remembered, so the first move is the first sent. */
     if (!analyticsStarted) {
-      lastViewPath = currentView().path;
       analyticsStarted = true;
+      lastViewPath = window.location.pathname;
+      trackCurrentView();
     }
   }
 }
