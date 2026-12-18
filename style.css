@@ -160,10 +160,18 @@ em, i { font-style: normal; }
   color: var(--muted);
   cursor: pointer;
   padding: 0;
+  transition: color 240ms ease;
 }
 .nav-btn + .nav-btn { margin-top: 1px; }
 .nav-btn.active {
   color: var(--ink);
+}
+/* On a desktop pointer the shut name and the unchosen labels deepen from
+   the resting grey under the pointer; the open name and the chosen page
+   stay black. Touch screens get no hover, so no colour lingers after a tap. */
+@media (hover: hover) and (pointer: fine) {
+  .site-name:not(.open):hover { color: var(--lang-hover); }
+  .nav-btn:not(.active):hover { color: var(--lang-hover); }
 }
 
 /* Single-column Centered Gallery */
