@@ -119,6 +119,7 @@ navBtns.forEach(btn => {
     if (detail.classList.contains('open')) closeDetail(true);
     setPage(btn.dataset.page);
     window.scrollTo({ top: 0, behavior: 'instant' });
+    trackCurrentView();
   });
 });
 
@@ -277,13 +278,14 @@ function route() {
   const slug = (location.hash || '').replace(/^#\/?/, '');
   if (slug && PROJECTS[slug]) openDetail(slug);
   else if (detail.classList.contains('open')) closeDetail(false);
+  trackCurrentView();
 }
 
 function bindWorkCards() {
   document.querySelectorAll('.work[data-slug]').forEach(el => {
     el.addEventListener('click', () => {
       const slug = el.dataset.slug;
-      if (location.hash.replace(/^#\/?/, '') === slug) openDetail(slug);
+      if (location.hash.replace(/^#\/?/, '') === slug) { openDetail(slug); trackCurrentView(); }
       else location.hash = slug;
     });
   });
@@ -510,7 +512,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (navMenu.classList.contains('open')) { setMenu(false); return; }
     if (lightbox.classList.contains('open')) { closeLightbox(); return; }
-    if (detail.classList.contains('open')) closeDetail(true);
+    if (detail.classList.contains('open')) { closeDetail(true); trackCurrentView(); }
     return;
   }
   if (lightbox.classList.contains('open')) {
@@ -681,6 +683,51 @@ lightbox.addEventListener('click', e => {
   closeLightbox();
 });
 
+/* ---------- analytics: a page_view for each view the page moves to ---------- */
+/* gtag('config', 'G-P2RVY5YY0W') in index.html already sends the page_view of
+   the landing view (hash included), so only the views reached afterwards are
+   sent from here: a project opened from its hash, the CV, and the works list
+   they return to. The last path sent is kept, so one move that fires both
+   popstate and hashchange, or a tab pressed while already open, is sent once. */
+let lastViewPath = null;
+let analyticsStarted = false;
+
+function currentView() {
+  if (detail.classList.contains('open') && currentSlug && PROJECTS[currentSlug]) {
+    const p = PROJECTS[currentSlug];
+    return {
+      path: window.location.pathname + '#' + currentSlug,
+      title: (p.title || 'work') + ' — seokhyeon kwon',
+      location: window.location.href
+    };
+  }
+  if (aboutPage.classList.contains('active')) {
+    return {
+      path: window.location.pathname + '#about',
+      title: 'seokhyeon kwon — about',
+      location: window.location.href.split('#')[0] + '#about'
+    };
+  }
+  return {
+    path: window.location.pathname,
+    title: document.title,
+    location: window.location.href.split('#')[0]
+  };
+}
+
+function trackCurrentView() {
+  if (!analyticsStarted) return;
+  const view = currentView();
+  if (view.path === lastViewPath) return;
+  lastViewPath = view.path;
+  if (typeof window.gtag !== 'function') return;
+  window.gtag('event', 'page_view', {
+    page_title: view.title,
+    page_location: view.location,
+    page_path: view.path
+  });
+}
+
 /* ---------- start: read projects.json, build the page, take the route ---------- */
 /* The feed and the project view are built from the file, so the page is held
    back for the moment the read takes: no flash of an empty list, and an
@@ -699,6 +746,12 @@ async function boot() {
     console.error('could not build the page from projects.json:', err);
   } finally {
     document.body.style.opacity = '';
+    /* the landing view was counted by gtag('config'); remember it so the
+       first move to a different view is the first one sent from here */
+    if (!analyticsStarted) {
+      lastViewPath = currentView().path;
+      analyticsStarted = true;
+    }
   }
 }
 boot();
