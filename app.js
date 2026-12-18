@@ -215,8 +215,7 @@ function openDetail(slug) {
     list = p.images;
     gallery.hidden = false;
     index = 0;
-    preload(0);
-    preload(1);
+    preloadAround(0);
     showInstant(0);
   } else {
     list = [];
@@ -303,12 +302,16 @@ let gSettling = null;
 let gAnimating = false;
 const gPre = new Map();
 const SLIDE = 'transform 480ms cubic-bezier(.22,.61,.36,1)';
+// the next three and the two before, on both sides of the loop. Farthest
+// first and the current photo last, so the nearest stay warm longest.
+const PRELOAD_OFFSETS = [3, 2, -2, 1, -1, 0];
+const PRELOAD_KEEP = 12;
 
 function preload(i) {
   if (i < 0 || i >= list.length) return;
   const src = list[i];
   if (gPre.has(src)) {
-    // refresh its place in the small keep-warm window
+    // refresh its place in the keep-warm window
     const held = gPre.get(src);
     gPre.delete(src);
     gPre.set(src, held);
@@ -319,7 +322,12 @@ function preload(i) {
   // decode now, so turning to it starts the slide at once
   if (im.decode) im.decode().catch(() => {});
   gPre.set(src, im);
-  while (gPre.size > 4) gPre.delete(gPre.keys().next().value);
+  while (gPre.size > PRELOAD_KEEP) gPre.delete(gPre.keys().next().value);
+}
+
+// keep the photographs on either side of i warm in the background
+function preloadAround(i) {
+  PRELOAD_OFFSETS.forEach(off => preload(wrap(i + off)));
 }
 
 function frameW() { return frame.clientWidth || 600; }
@@ -364,8 +372,7 @@ function showInstant(i) {
   el.alt = caption(i);
   resetLayer(el);
   updateControls();
-  preload(wrap(i + 1));
-  preload(wrap(i - 1));
+  preloadAround(i);
   const apply = () => { if (my === gTok) el.classList.add('on'); };
   if (el.decode) el.decode().then(apply, apply);
   else if (el.complete) apply();
@@ -388,6 +395,11 @@ function slide(i, dir, fromOffset) {
   if (target === index && !gAnimating) { springBack(fromOffset); return; }
   settleNow();
 
+  // take the new number now, not when the picture has finished decoding, so
+  // a click during a slow load steps on from this photo instead of asking
+  // for the same one again and cancelling the turn
+  index = target;
+
   const my = ++gTok;
   const outgoing = gLayers[gFront];
   const incoming = gLayers[1 - gFront];
@@ -402,15 +414,13 @@ function slide(i, dir, fromOffset) {
   outgoing.style.transition = 'none';
   outgoing.style.transform = 'translateX(' + off + 'px)';
   void incoming.offsetWidth;
+  updateControls();
+  preloadAround(target);
 
   const begin = () => {
     if (my !== gTok) return;
-    index = target;
     gFront = 1 - gFront;
     gAnimating = true;
-    updateControls();
-    preload(wrap(target + 1));
-    preload(wrap(target - 1));
     incoming.style.transition = SLIDE;
     outgoing.style.transition = SLIDE;
     requestAnimationFrame(() => {
@@ -421,8 +431,10 @@ function slide(i, dir, fromOffset) {
     gSettling = setTimeout(settleNow, 500);
   };
 
-  if (incoming.decode) incoming.decode().then(begin, begin);
-  else if (incoming.complete) begin();
+  // a picture already loaded in the browser starts moving at once; only one
+  // that still has to arrive waits for its decode
+  if (incoming.complete && incoming.naturalWidth > 0) begin();
+  else if (incoming.decode) incoming.decode().then(begin, begin);
   else incoming.onload = begin;
 }
 
@@ -456,7 +468,20 @@ frame.addEventListener('click', e => {
 });
 
 /* drag / swipe */
+// a pointer that moves less than this is still a click: the picture stays put
+// and the click still turns the page
+const DRAG_DEAD = 12;
+// past these a drag swallows the click that follows it; a mouse hand moves a
+// few pixels even on a click, so it gets a little more room than a finger
+const CLICK_SLOP_TOUCH = 20;
+const CLICK_SLOP_MOUSE = 24;
 let dragStart = null, dragX = 0, dragging = false;
+let dragType = 'mouse';
+
+function dragOffset(dx) {
+  const d = Math.abs(dx);
+  return d > DRAG_DEAD ? dx - Math.sign(dx) * DRAG_DEAD : 0;
+}
 
 frame.addEventListener('pointerdown', e => {
   if (e.target.closest('button')) return;
@@ -464,6 +489,7 @@ frame.addEventListener('pointerdown', e => {
   dragStart = e.clientX;
   dragX = 0;
   dragging = true;
+  dragType = e.pointerType || 'mouse';
   suppressClick = false;
   frame.classList.add('dragging');
   try { frame.setPointerCapture(e.pointerId); } catch (err) {}
@@ -472,10 +498,11 @@ frame.addEventListener('pointerdown', e => {
 frame.addEventListener('pointermove', e => {
   if (!dragging) return;
   dragX = e.clientX - dragStart;
-  if (Math.abs(dragX) > 8) suppressClick = true;
+  const slop = dragType === 'mouse' ? CLICK_SLOP_MOUSE : CLICK_SLOP_TOUCH;
+  if (Math.abs(dragX) >= slop) suppressClick = true;
   const el = gLayers[gFront];
   el.style.transition = 'none';
-  el.style.transform = 'translateX(' + dragX + 'px)';
+  el.style.transform = 'translateX(' + dragOffset(dragX) + 'px)';
 });
 
 function endDrag() {
@@ -484,9 +511,10 @@ function endDrag() {
   frame.classList.remove('dragging');
   const dx = dragX;
   dragX = 0;
-  if (dx <= -60) slide(index + 1, 1, dx);
-  else if (dx >= 60) slide(index - 1, -1, dx);
-  else springBack(dx);
+  const off = dragOffset(dx);
+  if (dx <= -60) slide(index + 1, 1, off);
+  else if (dx >= 60) slide(index - 1, -1, off);
+  else springBack(off);
   // the click that follows a drag is not a page turn; a drag that ends
   // without one must not swallow the next real click either
   if (suppressClick) setTimeout(() => { suppressClick = false; }, 300);
