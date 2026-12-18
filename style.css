@@ -107,6 +107,15 @@ em, i { font-style: normal; }
   pointer-events: auto;
 }
 .site-name.open { color: var(--ink); }
+/* the fold sign beside the name: a plus while the menu is shut, a minus while
+   it is open; it shares the name's font, colour and baseline */
+.site-name::after {
+  content: '+';
+  margin-left: 0.45em;
+  font-weight: inherit;
+  color: inherit;
+}
+.site-name.open::after { content: '-'; }
 /* the two pages unfold from the name: the row grows from nothing to its own
    height, and the labels settle the last few pixels as it opens. Shut or
    open, the row itself paints nothing behind the two labels */
