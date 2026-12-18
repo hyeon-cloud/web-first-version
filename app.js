@@ -729,6 +729,33 @@ lightbox.addEventListener('click', e => {
 let lastViewPath = null;
 let analyticsStarted = false;
 
+/* The same exclusion index.html applies to the landing view: ?ignore_ga=1
+   sets the stored ga_ignore=1 switch, ?ignore_ga=0 clears it, and a stored
+   ga_ignore=1, a ?me=1 URL or an automated browser (navigator.webdriver) keeps
+   the visit out of GA4. */
+function gaExcludedNow() {
+  let excluded = false;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const ignore = params.get('ignore_ga');
+    if (ignore === '1') {
+      try { localStorage.setItem('ga_ignore', '1'); } catch (_) {}
+      excluded = true;
+    } else if (ignore === '0') {
+      try { localStorage.removeItem('ga_ignore'); } catch (_) {}
+    }
+    if (!excluded) {
+      let stored = null;
+      try { stored = localStorage.getItem('ga_ignore'); } catch (_) {}
+      if (stored === '1') excluded = true;
+    }
+    if (params.get('me') === '1') excluded = true;
+    if (navigator.webdriver === true) excluded = true;
+  } catch (_) {}
+  if (excluded) window['ga-disable-G-P2RVY5YY0W'] = true;
+  return excluded;
+}
+
 function currentView() {
   if (detail.classList.contains('open') && currentSlug && PROJECTS[currentSlug]) {
     const p = PROJECTS[currentSlug];
@@ -757,6 +784,7 @@ function trackCurrentView() {
   const view = currentView();
   if (view.path === lastViewPath) return;
   lastViewPath = view.path;
+  if (gaExcludedNow()) return;
   if (typeof window.gtag !== 'function') return;
   window.gtag('event', 'page_view', {
     page_title: view.title,

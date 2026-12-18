@@ -5,18 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>seokhyeon kwon — works</title>
   <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P2RVY5YY0W"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-P2RVY5YY0W');
+    /* Everything that would come after this check is skipped, gtag.js
+       included, while the visit is one GA4 should not count: the owner's own
+       devices (?ignore_ga=1 stores ga_ignore=1, ?ignore_ga=0 clears it), a
+       one-visit ?me=1, or an automated browser (navigator.webdriver). */
+    (function () {
+      var excluded = false;
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var ignore = params.get('ignore_ga');
+        if (ignore === '1') {
+          try { localStorage.setItem('ga_ignore', '1'); } catch (_) {}
+          excluded = true;
+        } else if (ignore === '0') {
+          try { localStorage.removeItem('ga_ignore'); } catch (_) {}
+        }
+        if (!excluded) {
+          var stored = null;
+          try { stored = localStorage.getItem('ga_ignore'); } catch (_) {}
+          if (stored === '1') excluded = true;
+        }
+        if (params.get('me') === '1') excluded = true;
+        if (navigator.webdriver === true) excluded = true;
+      } catch (_) {}
+      if (excluded) {
+        window['ga-disable-G-P2RVY5YY0W'] = true;
+        return;
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-P2RVY5YY0W');
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-P2RVY5YY0W';
+      document.head.appendChild(s);
+    })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=20261219e" />
-  <script src="app.js?v=20261219b" defer></script>
+  <script src="app.js?v=20261219c" defer></script>
 </head>
 <body>
   <header>
