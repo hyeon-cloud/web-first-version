@@ -763,7 +763,7 @@ function trackCurrentView() {
 async function boot() {
   document.body.style.opacity = '0';
   try {
-    const res = await fetch('projects.json', { cache: 'no-cache' });
+    const res = await fetch('projects.json?v=20261219a', { cache: 'no-cache' });
     if (!res.ok) throw new Error('projects.json — HTTP ' + res.status);
     const data = await res.json();
     PROJECTS = buildProjects(data);

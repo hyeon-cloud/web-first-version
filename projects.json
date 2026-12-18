@@ -1,8 +1,8 @@
 {
   "works": ["dameun", "moving-stacks", "rimowa"],
   "index": [
-    { "year": "2026.11", "title": "ES MUSS SEIN!", "note": "images to come" },
-    { "year": "2023.06", "title": "VERTICAL VOID HOUSE", "note": "images to come" }
+    { "year": "2026.11", "title": "ES MUSS SEIN!", "note": "Coming soon" },
+    { "year": "2023.06", "title": "VERTICAL VOID HOUSE", "note": "Coming soon" }
   ],
   "projects": {
     "rimowa": {
@@ -69,7 +69,7 @@
       "code": "• 2025 • furniture",
       "title": "MOVING STACKS",
       "meta": [
-        "Book Shelf",
+        "Bookshelf",
         "Furniture",
         "2025. 10. - 2025. 12."
       ],
