@@ -11,9 +11,12 @@
 let PROJECTS = {};
 
 // images/rimowa/01.jpg … images/rimowa/27.jpg
-function photoList(dir, count) {
+// a project whose photos were reordered under the same file names carries a
+// photoVer so browsers take the new picture at that number, not a cached one
+function photoList(dir, count, version) {
+  const tail = version ? '?v=' + version : '';
   return Array.from({ length: count }, (_, i) =>
-    dir + String(i + 1).padStart(2, '0') + '.jpg');
+    dir + String(i + 1).padStart(2, '0') + '.jpg' + tail);
 }
 
 function buildProjects(data) {
@@ -26,7 +29,7 @@ function buildProjects(data) {
       code: p.code || '',
       title: p.title || '',
       meta: p.meta || [],
-      images: count ? photoList(p.photoDir || 'images/' + slug + '/', count) : [],
+      images: count ? photoList(p.photoDir || 'images/' + slug + '/', count, p.photoVer) : [],
       /* the sheets in the order the file names carry: the Rimowa set runs
          from its intro page through the space program, the mass, the two
          plans and the working model to the exploded rooms */
@@ -800,7 +803,7 @@ function trackCurrentView() {
 async function boot() {
   document.body.style.opacity = '0';
   try {
-    const res = await fetch('projects.json?v=20261219a', { cache: 'no-cache' });
+    const res = await fetch('projects.json?v=20261226a', { cache: 'no-cache' });
     if (!res.ok) throw new Error('projects.json — HTTP ' + res.status);
     const data = await res.json();
     PROJECTS = buildProjects(data);
